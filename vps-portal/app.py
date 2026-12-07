@@ -466,6 +466,15 @@ def worker_loop():
                 "Simpan file hasil di folder kerja ini dengan nama yang jelas, dan sebutkan nama file hasil di ringkasan Bahasa Indonesia.\n\nPermintaan Guru:\n"
             )
             exec_flags = ["--mode", "auto", "--dangerously-skip-permissions"]
+        elif mode == "perangkat":
+            system_hint = (
+                "[Instruksi Sistem untuk Perangkat Ajar SMAN 1 Juwana]: "
+                "Susun perangkat ajar formal Bahasa Indonesia sesuai data dan jenis dokumen yang diminta guru. "
+                "Simpan hasilnya dalam satu file bernama perangkat.html di folder kerja ini dengan tampilan dokumen A4 putih yang rapi "
+                "(gunakan heading h1-h3, paragraf, daftar bullet/nomor, tabel HTML rapi, dan blok tanda tangan Kepala Sekolah & Guru). "
+                "Jangan menjalankan perintah shell sistem. Berikan ringkasan singkat dalam Bahasa Indonesia.\n\nPermintaan Guru:\n"
+            )
+            exec_flags = ["--mode", "accept-edits"]
         else:
             system_hint = (
                 "[Instruksi Sistem untuk Studio Guru SMAN 1 Juwana]: "
@@ -638,7 +647,9 @@ INDEX_HTML = """<!DOCTYPE html>
       <a href="/" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">Beranda (TP &amp; Indikator)</a>
       <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">Pre-Test</a>
       <a href="/modul" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#e0f2fe;color:#075985;">Modul Teori &amp; Praktik</a>
+      <a href="/studio" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#1a73e8;">Studio Kuis</a>
       <a href="/files" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#0f766e;">Operasi File &rarr;</a>
+      <a href="/perangkat" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#6d28d9;">Perangkat Ajar</a>
       <a href="/posttest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#dcfce7;color:#166534;">Post-Test</a>
     </div>
   </div>
@@ -1202,7 +1213,7 @@ def api_run():
     mgmp = (data.get("mgmp") or "Umum").strip()
     prompt = (data.get("prompt") or "").strip()
     reset = bool(data.get("reset"))
-    mode = "files" if data.get("mode") == "files" else "web"
+    mode = data.get("mode") if data.get("mode") in ("files", "perangkat") else "web"
     if not prompt:
         return jsonify({"error": "Prompt tidak boleh kosong"}), 400
     job_id = str(uuid.uuid4())[:8]
@@ -1378,7 +1389,8 @@ TP_HTML = """<!DOCTYPE html>
       <a href="/modul" class="btn" style="background:#0284c7;">2. Modul Teori &amp; Praktik</a>
       <a href="/studio" class="btn" style="background:#1a73e8;">3. Studio Kuis &amp; Media Ajar</a>
       <a href="/files" class="btn" style="background:#0f766e;">4. Operasi File (Excel/Word/PDF)</a>
-      <a href="/posttest" class="btn" style="background:#059669;">5. Post-Test</a>
+      <a href="/perangkat" class="btn" style="background:#6d28d9;">5. Generator Perangkat Ajar</a>
+      <a href="/posttest" class="btn" style="background:#059669;">6. Post-Test</a>
     </div>
   </div>
   <div class="card">
@@ -1626,6 +1638,466 @@ TEST_HTML = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+PERANGKAT_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Perangkat Ajar — IHT SMAN 1 Juwana</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#ffffff; --primary:#6d28d9; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#5b21b6,#7c3aed); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:0.85rem; }
+  .top-links a { color:#fff; text-decoration:underline; }
+  .wrap { max-width:960px; margin:16px auto; padding:0 12px 48px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .tab-btn { background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; border-radius:999px; padding:9px 14px; font-size:0.88rem; font-weight:600; cursor:pointer; }
+  .tab-btn.active { background:#6d28d9; color:#fff; border-color:#6d28d9; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
+  label.fld { display:block; font-weight:600; margin:8px 0 4px; font-size:0.86rem; }
+  input[type=text], select, textarea { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem; font-family:inherit; background:#fff; }
+  textarea { min-height:76px; resize:vertical; }
+  .kur-row { display:flex; gap:8px; margin-top:4px; }
+  .kur-btn { flex:1; padding:9px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; font-weight:600; cursor:pointer; }
+  .kur-btn.active { background:#ede9fe; border-color:#6d28d9; color:#5b21b6; }
+  .dims { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .dim-chip { border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; font-size:0.82rem; background:#fff; cursor:pointer; }
+  .dim-chip.active { background:#6d28d9; color:#fff; border-color:#6d28d9; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .btn { background:#6d28d9; color:#fff; border:none; border-radius:8px; padding:11px 16px; font-size:0.95rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .btn-ok { background:#0f9d58; }
+  .btn-sec { background:#eef2f6; color:var(--text); }
+  .doc-preview { background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:22px; line-height:1.55; font-size:0.94rem; }
+  .doc-preview h1, .doc-preview h2, .doc-preview h3 { color:#0f172a; margin:14px 0 6px; }
+  .doc-preview table { width:100%; border-collapse:collapse; margin:10px 0; }
+  .doc-preview th, .doc-preview td { border:1px solid #94a3b8; padding:6px 8px; text-align:left; vertical-align:top; }
+  .doc-preview th { background:#f1f5f9; }
+  .status-msg { margin-top:10px; padding:10px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:0.88rem; display:none; }
+  @media print {
+    header, .no-print { display:none !important; }
+    body { background:#fff; }
+    .wrap { max-width:none; margin:0; padding:0; }
+    .card { border:none; padding:0; }
+    .doc-preview { border:none; padding:0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Generator Perangkat Ajar Lengkap</h1>
+  <p>Modul Ajar / RPP &bull; LKPD &bull; Materi Ajar &bull; Asesmen &amp; Rubrik</p>
+  <div class="top-links">
+    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
+    <a href="/studio">Studio Kuis</a>
+    <a href="/files">Operasi File</a>
+    <a href="/modul">Modul IHT</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs no-print">
+    <button type="button" class="tab-btn active" onclick="setType('rpp', this)">1. Modul Ajar / RPP</button>
+    <button type="button" class="tab-btn" onclick="setType('lkpd', this)">2. LKPD Generator</button>
+    <button type="button" class="tab-btn" onclick="setType('materi', this)">3. Materi Ajar</button>
+    <button type="button" class="tab-btn" onclick="setType('asesmen', this)">4. Asesmen &amp; Rubrik</button>
+  </div>
+
+  <div class="card no-print">
+    <label class="fld">Jenis Kurikulum</label>
+    <div class="kur-row">
+      <button type="button" id="kurMerdeka" class="kur-btn active" onclick="setKur('Kurikulum Merdeka')">Kurikulum Merdeka</button>
+      <button type="button" id="kurCinta" class="kur-btn" onclick="setKur('Berbasis Cinta')">Berbasis Cinta</button>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label class="fld" for="sekolah">Nama Sekolah</label>
+        <input type="text" id="sekolah" value="SMA Negeri 1 Juwana">
+      </div>
+      <div>
+        <label class="fld" for="kota">Kota / Kabupaten</label>
+        <input type="text" id="kota" value="Pati">
+      </div>
+      <div>
+        <label class="fld" for="kepsek">Nama Kepala Sekolah</label>
+        <input type="text" id="kepsek" value="Rumaji, S.Pd., M.Si.">
+      </div>
+      <div>
+        <label class="fld" for="nipKepsek">NIP Kepala Sekolah</label>
+        <input type="text" id="nipKepsek" placeholder="Opsional">
+      </div>
+      <div>
+        <label class="fld" for="guru">Nama Guru</label>
+        <input type="text" id="guru" placeholder="Nama lengkap &amp; gelar">
+      </div>
+      <div>
+        <label class="fld" for="nipGuru">NIP Guru</label>
+        <input type="text" id="nipGuru" placeholder="Opsional">
+      </div>
+      <div>
+        <label class="fld" for="mapel">Mata Pelajaran</label>
+        <select id="mapel">
+          {% for m in mgmps %}
+          <option value="{{ m }}">{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="fld" for="kelas">Kelas / Fase</label>
+        <div style="display:flex;gap:6px;">
+          <select id="kelas"><option>X</option><option>XI</option><option>XII</option></select>
+          <select id="fase"><option>E</option><option>F</option></select>
+        </div>
+      </div>
+      <div>
+        <label class="fld" for="semester">Semester / Tahun Pelajaran</label>
+        <div style="display:flex;gap:6px;">
+          <select id="semester"><option>Ganjil</option><option>Genap</option></select>
+          <input type="text" id="tahun" value="2026/2027">
+        </div>
+      </div>
+      <div>
+        <label class="fld" for="alokasi">Alokasi Waktu &amp; Tanggal</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="alokasi" value="2 x 45 Menit">
+          <input type="text" id="tanggal" value="7 Desember 2026">
+        </div>
+      </div>
+    </div>
+
+    <label class="fld" for="model">Model Pembelajaran</label>
+    <select id="model">
+      <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
+      <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
+      <option value="Discovery Learning">Discovery Learning</option>
+      <option value="Inquiry Learning">Inquiry Learning</option>
+    </select>
+
+    <label class="fld" for="materi">Materi Pokok</label>
+    <input type="text" id="materi" placeholder="Contoh: Hukum Newton tentang Gerak / Teks Eksposisi / Statistika">
+
+    <label class="fld" for="tp">Tujuan Pembelajaran</label>
+    <textarea id="tp" placeholder="Contoh: Peserta didik mampu menganalisis konsep dan menerapkannya dalam pemecahan masalah kontekstual."></textarea>
+
+    <label class="fld">Dimensi Profil Lulusan</label>
+    <div class="dims" id="dimsBox">
+      <button type="button" class="dim-chip active" onclick="toggleDim(this)">Keimanan &amp; Ketakwaan</button>
+      <button type="button" class="dim-chip" onclick="toggleDim(this)">Kewargaan</button>
+      <button type="button" class="dim-chip active" onclick="toggleDim(this)">Penalaran Kritis</button>
+      <button type="button" class="dim-chip active" onclick="toggleDim(this)">Kreativitas</button>
+      <button type="button" class="dim-chip" onclick="toggleDim(this)">Kolaborasi</button>
+      <button type="button" class="dim-chip" onclick="toggleDim(this)">Kemandirian</button>
+      <button type="button" class="dim-chip" onclick="toggleDim(this)">Kesehatan</button>
+      <button type="button" class="dim-chip" onclick="toggleDim(this)">Komunikasi</button>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn btn-ok" onclick="generateTemplate()">Buat Cepat (Template Instan)</button>
+      <button type="button" id="aiBtn" class="btn" onclick="generateWithAI()">Buat Lengkap dengan AI (Antigravity)</button>
+    </div>
+    <div id="statusMsg" class="status-msg"></div>
+  </div>
+
+  <div class="card" id="previewCard">
+    <div class="row no-print" style="margin-top:0;margin-bottom:12px;justify-content:space-between;">
+      <strong id="previewTitle">Preview Dokumen</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sec" onclick="exportWord()">Export Word (.docx)</button>
+        <button type="button" class="btn btn-sec" onclick="window.print()">Cetak / PDF</button>
+      </div>
+    </div>
+    <div id="previewDoc" class="doc-preview">
+      <p style="color:#64748b;">Silakan lengkapi formulir di atas lalu klik <strong>Buat Cepat (Template Instan)</strong> atau <strong>Buat Lengkap dengan AI</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let docType = "rpp";
+let kurikulum = "Kurikulum Merdeka";
+const TYPE_LABELS = {
+  rpp: "MODUL AJAR / RPP",
+  lkpd: "LEMBAR KERJA PESERTA DIDIK (LKPD)",
+  materi: "BAHAN BACAAN & MATERI AJAR",
+  asesmen: "RENCANA ASESMEN & RUBRIK PENILAIAN"
+};
+const SINTAKS = {
+  "Problem Based Learning (PBL)": [
+    "Orientasi peserta didik pada masalah kontekstual",
+    "Mengorganisasikan peserta didik untuk belajar dalam kelompok",
+    "Membimbing penyelidikan individu maupun kelompok",
+    "Mengembangkan dan menyajikan hasil karya",
+    "Menganalisis dan mengevaluasi proses pemecahan masalah"
+  ],
+  "Project Based Learning (PjBL)": [
+    "Penentuan pertanyaan mendasar (Start with the Essential Question)",
+    "Mendesain perencanaan proyek",
+    "Menyusun jadwal pelaksanaan proyek",
+    "Memonitor peserta didik dan kemajuan proyek",
+    "Menguji hasil dan mengevaluasi pengalaman"
+  ],
+  "Discovery Learning": [
+    "Pemberian rangsangan (Stimulation)",
+    "Pernyataan/identifikasi masalah (Problem Statement)",
+    "Pengumpulan data (Data Collection)",
+    "Pengolahan data (Data Processing)",
+    "Pembuktian (Verification) dan Menarik simpulan (Generalization)"
+  ],
+  "Inquiry Learning": [
+    "Orientasi masalah dan fenomena",
+    "Merumuskan pertanyaan dan hipotesis",
+    "Mengumpulkan dan menguji data/informasi",
+    "Merumuskan penjelasan/kesimpulan",
+    "Refleksi proses inkuiri"
+  ]
+};
+
+function setType(t, btn) {
+  docType = t;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function setKur(k) {
+  kurikulum = k;
+  document.getElementById("kurMerdeka").classList.toggle("active", k === "Kurikulum Merdeka");
+  document.getElementById("kurCinta").classList.toggle("active", k === "Berbasis Cinta");
+}
+function toggleDim(btn) { btn.classList.toggle("active"); }
+function getForm() {
+  const dims = Array.from(document.querySelectorAll(".dim-chip.active")).map(b => b.textContent.trim());
+  return {
+    sekolah: document.getElementById("sekolah").value.trim() || "SMA Negeri 1 Juwana",
+    kota: document.getElementById("kota").value.trim() || "Pati",
+    kepsek: document.getElementById("kepsek").value.trim() || "-",
+    nipKepsek: document.getElementById("nipKepsek").value.trim() || "-",
+    guru: document.getElementById("guru").value.trim() || "Guru Mata Pelajaran",
+    nipGuru: document.getElementById("nipGuru").value.trim() || "-",
+    mapel: document.getElementById("mapel").value,
+    kelas: document.getElementById("kelas").value,
+    fase: document.getElementById("fase").value,
+    semester: document.getElementById("semester").value,
+    tahun: document.getElementById("tahun").value.trim() || "2026/2027",
+    alokasi: document.getElementById("alokasi").value.trim() || "2 x 45 Menit",
+    tanggal: document.getElementById("tanggal").value.trim() || "-",
+    model: document.getElementById("model").value,
+    materi: document.getElementById("materi").value.trim() || "Materi Pembelajaran",
+    tp: document.getElementById("tp").value.trim() || "Peserta didik mampu memahami dan menerapkan konsep materi secara kritis dan kreatif.",
+    dims: dims.length ? dims.join(", ") : "Penalaran Kritis, Kreativitas"
+  };
+}
+
+function headerTableHtml(d) {
+  return `
+    <h2 style="text-align:center;margin-top:0;">${TYPE_LABELS[docType]}</h2>
+    <p style="text-align:center;margin-top:0;"><strong>${d.sekolah}</strong> &bull; ${kurikulum}</p>
+    <table>
+      <tr><th>Mata Pelajaran</th><td>${d.mapel}</td><th>Kelas / Fase</th><td>${d.kelas} / Fase ${d.fase}</td></tr>
+      <tr><th>Semester / Tahun</th><td>${d.semester} / ${d.tahun}</td><th>Alokasi Waktu</th><td>${d.alokasi}</td></tr>
+      <tr><th>Materi Pokok</th><td>${d.materi}</td><th>Model Pembelajaran</th><td>${d.model}</td></tr>
+      <tr><th>Dimensi Profil Lulusan</th><td colspan="3">${d.dims}</td></tr>
+    </table>
+    <p><strong>Tujuan Pembelajaran:</strong> ${d.tp}</p>
+  `;
+}
+
+function signHtml(d) {
+  return `
+    <table style="margin-top:24px;">
+      <tr>
+        <td style="width:50%;border:none;">Mengetahui,<br>Kepala ${d.sekolah}<br><br><br><br><strong>${d.kepsek}</strong><br>NIP. ${d.nipKepsek}</td>
+        <td style="width:50%;border:none;">${d.kota}, ${d.tanggal}<br>Guru Mata Pelajaran<br><br><br><br><strong>${d.guru}</strong><br>NIP. ${d.nipGuru}</td>
+      </tr>
+    </table>
+  `;
+}
+
+function generateTemplate() {
+  const d = getForm();
+  let body = headerTableHtml(d);
+  if (docType === "rpp") {
+    const steps = SINTAKS[d.model] || SINTAKS["Problem Based Learning (PBL)"];
+    body += `
+      <h3>A. Kegiatan Pendahuluan (15 Menit)</h3>
+      <ul>
+        <li>Guru membuka pelajaran dengan salam, doa, dan mengecek kesiapan peserta didik.</li>
+        <li>Apersepsi: mengaitkan pengalaman sehari-hari siswa dengan materi <strong>${d.materi}</strong>.</li>
+        <li>Menyampaikan tujuan pembelajaran dan garis besar kegiatan ${d.model}.</li>
+      </ul>
+      <h3>B. Kegiatan Inti — Sintaks ${d.model}</h3>
+      <ol>${steps.map(s => `<li><strong>${s}:</strong> Peserta didik aktif mengeksplorasi, berdiskusi, dan menyelesaikan permasalahan terkait ${d.materi}.</li>`).join("")}</ol>
+      <h3>C. Kegiatan Penutup (15 Menit)</h3>
+      <ul>
+        <li>Peserta didik bersama guru menyimpulkan konsep utama ${d.materi}.</li>
+        <li>Refleksi pembelajaran dan penyampaian umpan balik/tindak lanjut.</li>
+      </ul>
+      <h3>D. Asesmen</h3>
+      <p>Asesmen diagnostik (awal), asesmen formatif (observasi diskusi &amp; LKPD), dan asesmen sumatif (tes pemahaman konsep ${d.materi}).</p>
+    `;
+  } else if (docType === "lkpd") {
+    body += `
+      <h3>Identitas Siswa</h3>
+      <p>Nama: ........................................ &nbsp;&nbsp; Kelompok: ................ &nbsp;&nbsp; Kelas: ${d.kelas}</p>
+      <h3>Petunjuk Pengerjaan</h3>
+      <ol>
+        <li>Bacalah tujuan pembelajaran dan ringkasan materi <strong>${d.materi}</strong> dengan cermat.</li>
+        <li>Diskusikan setiap pertanyaan pemantik bersama kelompok Anda.</li>
+        <li>Tuliskan hasil analisis dan kesimpulan pada kolom yang tersedia.</li>
+      </ol>
+      <h3>Aktivitas &amp; Pertanyaan Pemantik</h3>
+      <table>
+        <tr><th style="width:8%;">No</th><th>Tugas / Pertanyaan Analisis (${d.materi})</th><th style="width:40%;">Jawaban / Hasil Diskusi</th></tr>
+        <tr><td>1</td><td>Identifikasi konsep utama dan permasalahan nyata yang berkaitan dengan ${d.materi}.</td><td></td></tr>
+        <tr><td>2</td><td>Uraikan langkah penyelesaian atau pembuktian berdasarkan prinsip ${d.materi}.</td><td></td></tr>
+        <tr><td>3</td><td>Buatlah kesimpulan singkat beserta contoh penerapannya di kehidupan sehari-hari.</td><td></td></tr>
+      </table>
+    `;
+  } else if (docType === "materi") {
+    body += `
+      <h3>1. Pengantar Materi</h3>
+      <p>Materi <strong>${d.materi}</strong> pada mata pelajaran ${d.mapel} (Kelas ${d.kelas}) bertujuan membekali peserta didik agar mampu mencapai: <em>${d.tp}</em></p>
+      <h3>2. Konsep Kunci &amp; Peta Konsep</h3>
+      <ul>
+        <li><strong>Definisi &amp; Ruang Lingkup:</strong> Pemahaman dasar mengenai ${d.materi}.</li>
+        <li><strong>Prinsip / Kaidah Utama:</strong> Hubungan antar-konsep yang mendasari pemecahan masalah ${d.materi}.</li>
+        <li><strong>Contoh Kontekstual:</strong> Penerapan ${d.materi} dalam situasi nyata di lingkungan sekitar.</li>
+      </ul>
+      <h3>3. Rangkuman</h3>
+      <p>Penguasaan ${d.materi} melatih dimensi <em>${d.dims}</em> sehingga peserta didik siap menghadapi tantangan evaluasi HOTS.</p>
+    `;
+  } else {
+    body += `
+      <h3>A. Kisi-Kisi Asesmen</h3>
+      <table>
+        <tr><th>No</th><th>Tujuan Pembelajaran</th><th>Materi</th><th>Level Kognitif</th><th>Bentuk Soal</th></tr>
+        <tr><td>1</td><td>${d.tp}</td><td>${d.materi}</td><td>C4 (Analisis)</td><td>Pilihan Ganda / Uraian</td></tr>
+        <tr><td>2</td><td>${d.tp}</td><td>${d.materi}</td><td>C5 (Evaluasi)</td><td>Studi Kasus</td></tr>
+      </table>
+      <h3>B. Rubrik Penilaian Kinerja / Sikap</h3>
+      <table>
+        <tr><th>Aspek</th><th>Skor 4 (Sangat Baik)</th><th>Skor 3 (Baik)</th><th>Skor 2 (Cukup)</th><th>Skor 1 (Perlu Bimbingan)</th></tr>
+        <tr><td>Ketepatan Konsep</td><td>Seluruh konsep tepat &amp; mendalam</td><td>Sebagian besar tepat</td><td>Masih ada miskonsepsi ringan</td><td>Belum memahami konsep</td></tr>
+        <tr><td>Penalaran &amp; Komunikasi</td><td>Argumen logis, runtut, dan jelas</td><td>Argumen cukup logis</td><td>Argumen kurang lengkap</td><td>Belum mampu menjelaskan</td></tr>
+      </table>
+    `;
+  }
+  body += signHtml(d);
+  document.getElementById("previewDoc").innerHTML = body;
+  document.getElementById("previewTitle").textContent = "Preview — " + TYPE_LABELS[docType] + " (Template Instan)";
+  document.getElementById("statusMsg").style.display = "none";
+}
+
+async function generateWithAI() {
+  const d = getForm();
+  const btn = document.getElementById("aiBtn");
+  const msg = document.getElementById("statusMsg");
+  btn.disabled = true;
+  msg.style.display = "block";
+  msg.textContent = "Mengirim permintaan ke Antigravity AI...";
+  const prompt = `Buatkan dokumen ${TYPE_LABELS[docType]} yang lengkap, mendalam, dan siap pakai untuk:
+- Kurikulum: ${kurikulum}
+- Sekolah: ${d.sekolah} (${d.kota})
+- Kepala Sekolah: ${d.kepsek} (NIP: ${d.nipKepsek})
+- Guru: ${d.guru} (NIP: ${d.nipGuru})
+- Mata Pelajaran: ${d.mapel}, Kelas ${d.kelas} (Fase ${d.fase}), Semester ${d.semester} ${d.tahun}
+- Alokasi Waktu: ${d.alokasi}, Tanggal: ${d.tanggal}
+- Model Pembelajaran: ${d.model}
+- Materi Pokok: ${d.materi}
+- Tujuan Pembelajaran: ${d.tp}
+- Dimensi Profil Lulusan: ${d.dims}
+Lengkapi dengan konten materi/soal/rubrik nyata yang sesuai mapel dan materi pokok tersebut, serta tabel tanda tangan di bagian akhir.`;
+  try {
+    const r = await fetch("/api/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ mgmp: d.mapel, prompt, reset: true, mode: "perangkat" })
+    });
+    const res = await r.json();
+    if (!r.ok) throw new Error(res.error || "Gagal mengirim");
+    pollAI(res.job_id, res.mgmp_slug);
+  } catch (e) {
+    msg.textContent = "Error: " + e.message;
+    btn.disabled = false;
+  }
+}
+
+function pollAI(jobId, slug) {
+  const btn = document.getElementById("aiBtn");
+  const msg = document.getElementById("statusMsg");
+  const t = setInterval(async () => {
+    try {
+      const r = await fetch("/api/job/" + jobId);
+      const j = await r.json();
+      if (j.status === "queued") {
+        msg.textContent = "Menunggu antrean (posisi #" + j.position + ")...";
+      } else if (j.status === "running") {
+        msg.textContent = "Antigravity sedang menyusun perangkat ajar " + j.mgmp + "... (20-60 detik)";
+      } else if (j.status === "done") {
+        clearInterval(t);
+        btn.disabled = false;
+        msg.textContent = "Selesai dibuat oleh AI! Menampilkan di area Preview...";
+        const htmlRes = await fetch("/preview/" + slug + "/perangkat.html?t=" + Date.now());
+        if (htmlRes.ok) {
+          const raw = await htmlRes.text();
+          const parsed = new DOMParser().parseFromString(raw, "text/html");
+          document.getElementById("previewDoc").innerHTML = parsed.body ? parsed.body.innerHTML : raw;
+          document.getElementById("previewTitle").textContent = "Preview — " + TYPE_LABELS[docType] + " (AI)";
+        }
+      } else if (j.status === "error") {
+        clearInterval(t);
+        btn.disabled = false;
+        msg.textContent = "Gagal: " + j.error;
+      }
+    } catch (e) {}
+  }, 2000);
+}
+
+async function exportWord() {
+  const html = document.getElementById("previewDoc").innerHTML;
+  const title = TYPE_LABELS[docType] + " - " + (document.getElementById("materi").value.trim() || "Perangkat");
+  const r = await fetch("/api/perangkat/export-word", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ html, title })
+  });
+  if (!r.ok) { alert("Gagal mengekspor Word"); return; }
+  const blob = await r.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = docType + "-" + (document.getElementById("mapel").value.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + ".docx";
+  a.click();
+}
+</script>
+</body>
+</html>
+"""
+
+
+@app.route("/perangkat")
+def perangkat_page():
+    return render_template_string(PERANGKAT_HTML, mgmps=DEFAULT_MGMPS)
+
+
+@app.route("/api/perangkat/export-word", methods=["POST"])
+def api_perangkat_export_word():
+    data = request.get_json(silent=True) or {}
+    html = data.get("html") or "<p>Dokumen kosong</p>"
+    title = (data.get("title") or "Perangkat Ajar").strip()
+    buf = html_to_docx_bytes(f"<html><body>{html}</body></html>", title_hint=title)
+    fname = f"{slugify(title)}.docx"
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=fname,
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
 
 
 @app.route("/")
