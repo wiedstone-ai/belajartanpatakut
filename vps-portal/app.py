@@ -635,11 +635,11 @@ INDEX_HTML = """<!DOCTYPE html>
   <div class="card" style="background:#f8fafc;padding:12px;">
     <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Menu Pelatihan IHT — SMAN 1 Juwana</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <a href="/tp" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">1. TP &amp; Indikator</a>
-      <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">2. Pre-Test</a>
-      <a href="/modul" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#e0f2fe;color:#075985;">3. Modul Teori &amp; Praktik</a>
-      <a href="/posttest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#dcfce7;color:#166534;">4. Post-Test</a>
-      <a href="/files" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">5. Operasi File &rarr;</a>
+      <a href="/" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">Beranda (TP &amp; Indikator)</a>
+      <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">Pre-Test</a>
+      <a href="/modul" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#e0f2fe;color:#075985;">Modul Teori &amp; Praktik</a>
+      <a href="/files" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#0f766e;">Operasi File &rarr;</a>
+      <a href="/posttest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#dcfce7;color:#166534;">Post-Test</a>
     </div>
   </div>
   <div class="card">
@@ -1000,7 +1000,8 @@ FILES_HTML = """<!DOCTYPE html>
   <h1>Operasi File Guru</h1>
   <p>Olah Excel, Word, &amp; PDF dengan Antigravity langsung dari HP</p>
   <div class="top-links">
-    <a href="/">&larr; Kembali ke Studio Kuis &amp; Web</a>
+    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
+    <a href="/studio">Studio Kuis</a>
     <a href="/admin">Admin / Ganti Akun</a>
   </div>
 </header>
@@ -1185,8 +1186,8 @@ loadFiles();
 """
 
 
-@app.route("/")
-def index():
+@app.route("/studio")
+def studio_page():
     return render_template_string(INDEX_HTML, mgmps=DEFAULT_MGMPS)
 
 
@@ -1361,14 +1362,25 @@ TP_HTML = """<!DOCTYPE html>
   <h1>Tujuan Pembelajaran &amp; Indikator (IKTP)</h1>
   <p>IHT Literasi Pembelajaran Digital: Penggunaan AI dalam Pembelajaran — SMA Negeri 1 Juwana</p>
   <div class="top-links">
-    <a href="/">&larr; Studio Kuis</a>
     <a href="/pretest">Pre-Test</a>
     <a href="/modul">Modul Teori &amp; Praktik</a>
-    <a href="/posttest">Post-Test</a>
+    <a href="/studio">Studio Kuis</a>
     <a href="/files">Operasi File</a>
+    <a href="/posttest">Post-Test</a>
+    <a href="/admin">Admin</a>
   </div>
 </header>
 <div class="wrap">
+  <div class="card" style="background:#f8fafc;">
+    <h2 style="margin:0 0 10px;">Menu Utama Pelatihan IHT</h2>
+    <div class="nav-btns" style="margin-top:0;">
+      <a href="/pretest" class="btn" style="background:#d97706;">1. Pre-Test</a>
+      <a href="/modul" class="btn" style="background:#0284c7;">2. Modul Teori &amp; Praktik</a>
+      <a href="/studio" class="btn" style="background:#1a73e8;">3. Studio Kuis &amp; Media Ajar</a>
+      <a href="/files" class="btn" style="background:#0f766e;">4. Operasi File (Excel/Word/PDF)</a>
+      <a href="/posttest" class="btn" style="background:#059669;">5. Post-Test</a>
+    </div>
+  </div>
   <div class="card">
     <span class="badge">Sesi 1 &bull; 08.00 – 09.00 WIB</span>
     <h2>Pemanfaatan AI dalam Pembelajaran</h2>
@@ -1404,8 +1416,10 @@ TP_HTML = """<!DOCTYPE html>
       <li>Peserta mampu memberikan umpan balik konstruktif terhadap karya MGMP lain dan merencanakan penerapannya di kelas.</li>
     </ul>
     <div class="nav-btns">
-      <a href="/pretest" class="btn">Mulai Pre-Test &rarr;</a>
+      <a href="/pretest" class="btn" style="background:#d97706;">Mulai Pre-Test &rarr;</a>
       <a href="/modul" class="btn btn-sec">Buka Modul Teori &amp; Praktik</a>
+      <a href="/studio" class="btn">Buka Studio Kuis</a>
+      <a href="/files" class="btn" style="background:#0f766e;">Buka Operasi File</a>
     </div>
   </div>
 </div>
@@ -1443,11 +1457,11 @@ MODUL_HTML = """<!DOCTYPE html>
   <h1>Modul Teoretis &amp; Praktik IHT</h1>
   <p>Narasumber: Bapak Widio Pranoto, S.Pd., M.Si. — SMA Negeri 1 Juwana</p>
   <div class="top-links">
-    <a href="/">&larr; Studio Kuis</a>
-    <a href="/tp">TP &amp; Indikator</a>
+    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
     <a href="/pretest">Pre-Test</a>
-    <a href="/posttest">Post-Test</a>
+    <a href="/studio">Studio Kuis</a>
     <a href="/files">Operasi File</a>
+    <a href="/posttest">Post-Test</a>
   </div>
 </header>
 <div class="wrap">
@@ -1480,7 +1494,7 @@ MODUL_HTML = """<!DOCTYPE html>
     </ul>
     <h3>B. Praktik Membuat Kuis Interaktif &amp; Dokumen Word</h3>
     <ol>
-      <li>Buka <a href="/">Halaman Utama (Studio Kuis &amp; Media Ajar)</a>.</li>
+      <li>Buka halaman <a href="/studio">Studio Kuis &amp; Media Ajar (/studio)</a>.</li>
       <li>Pilih Kelompok MGMP (atau ketik nama mapel/guru).</li>
       <li>Gunakan template <strong>Kuis Interaktif</strong> atau tulis prompt seperti contoh berikut:</li>
     </ol>
@@ -1491,7 +1505,7 @@ MODUL_HTML = """<!DOCTYPE html>
       <li>Klik <strong>Kirim ke Antigravity</strong> dan tunggu 20–60 detik.</li>
       <li>Klik <strong>Buka Hasil di HP Sekarang</strong> untuk menguji kuisnya, lalu gunakan <strong>Download HTML</strong> (untuk dibagikan ke siswa) atau <strong>Download Word (.docx)</strong> (untuk arsip/cetak).</li>
     </ol>
-    <a href="/" class="btn btn-ok">Buka Studio Kuis Sekarang &rarr;</a>
+    <a href="/studio" class="btn btn-ok">Buka Studio Kuis Sekarang &rarr;</a>
   </div>
 
   <div class="card">
@@ -1541,9 +1555,9 @@ TEST_HTML = """<!DOCTYPE html>
   <h1>{{ title }}</h1>
   <p>IHT Literasi Pembelajaran Digital — SMA Negeri 1 Juwana</p>
   <div class="top-links">
-    <a href="/">&larr; Studio Kuis</a>
-    <a href="/tp">TP &amp; Indikator</a>
+    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
     <a href="/modul">Modul Teori &amp; Praktik</a>
+    <a href="/studio">Studio Kuis</a>
     <a href="/files">Operasi File</a>
   </div>
 </header>
@@ -1567,7 +1581,7 @@ TEST_HTML = """<!DOCTYPE html>
   {% endfor %}
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <a href="/modul" class="btn">Lanjut ke Modul Teori &amp; Praktik</a>
-    <a href="/" class="btn" style="background:#0f9d58;">Buka Studio Kuis</a>
+    <a href="/studio" class="btn" style="background:#0f9d58;">Buka Studio Kuis</a>
   </div>
 {% else %}
   <form method="post">
@@ -1614,6 +1628,7 @@ TEST_HTML = """<!DOCTYPE html>
 """
 
 
+@app.route("/")
 @app.route("/tp")
 def tp_page():
     return render_template_string(TP_HTML)
