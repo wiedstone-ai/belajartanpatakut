@@ -1,4 +1,5 @@
 import fcntl
+import io
 import json
 import os
 import pty
@@ -13,10 +14,14 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from flask import Flask, jsonify, redirect, render_template_string, request, send_from_directory, session, url_for
+from bs4 import BeautifulSoup
+from docx import Document
+from flask import Flask, jsonify, redirect, render_template_string, request, send_file, send_from_directory, session, url_for
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "agy-sman1juwana-secret-key-2026")
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "juwana2026")
 AGY_BIN = "/home/agyweb/.local/bin/agy"
@@ -81,6 +86,99 @@ def slugify(name: str) -> str:
     return s or "umum"
 
 
+def safe_filename(name: str) -> str:
+    cleaned = secure_filename(name)
+    if not cleaned:
+        ext = Path(name).suffix.lower()
+        cleaned = f"file-{int(time.time())}{ext}"
+    return cleaned
+
+
+def resolve_html_target(ws_dir: Path) -> str | None:
+    if (ws_dir / "index.html").is_file():
+        return "index.html"
+    htmls = sorted([p.name for p in ws_dir.glob("*.html")])
+    return htmls[0] if htmls else None
+
+
+def html_to_docx_bytes(html_text: str, title_hint: str = "Dokumen") -> io.BytesIO:
+    soup = BeautifulSoup(html_text, "html.parser")
+    script_texts = []
+    for tag in soup(["script", "style", "noscript", "svg"]):
+        if tag.name == "script":
+            raw = tag.get_text(" ", strip=True)
+            if raw:
+                script_texts.append(raw)
+        tag.decompose()
+
+    doc = Document()
+    title_tag = soup.find("title")
+    h1_tag = soup.find("h1")
+    doc_title = (
+        (h1_tag.get_text(" ", strip=True) if h1_tag else "")
+        or (title_tag.get_text(" ", strip=True) if title_tag else "")
+        or title_hint
+    )
+    doc.add_heading(doc_title, level=0)
+
+    body = soup.body or soup
+    added_lines = 0
+    seen = set()
+    for el in body.find_all(["h1", "h2", "h3", "h4", "p", "li", "blockquote", "pre", "table"]):
+        if el.find_parent(["table", "li"]) and el.name != "table":
+            continue
+        if el.name == "table":
+            rows = el.find_all("tr")
+            if not rows:
+                continue
+            cols = max((len(r.find_all(["th", "td"])) for r in rows), default=0)
+            if cols == 0:
+                continue
+            tbl = doc.add_table(rows=len(rows), cols=cols)
+            tbl.style = "Table Grid"
+            for r_idx, row in enumerate(rows):
+                cells = row.find_all(["th", "td"])
+                for c_idx, cell in enumerate(cells):
+                    tbl.cell(r_idx, c_idx).text = cell.get_text(" ", strip=True)
+            added_lines += len(rows)
+            continue
+
+        txt = el.get_text(" ", strip=True)
+        if not txt or txt == doc_title or txt in seen:
+            continue
+        seen.add(txt)
+        if el.name in ("h1", "h2"):
+            doc.add_heading(txt, level=1)
+        elif el.name in ("h3", "h4"):
+            doc.add_heading(txt, level=2)
+        elif el.name == "li":
+            doc.add_paragraph(txt, style="List Bullet")
+        else:
+            doc.add_paragraph(txt)
+        added_lines += 1
+
+    # Fallback jika konten utama dirender dinamis oleh JavaScript di <script>
+    if added_lines < 3 and script_texts:
+        joined_script = "\n".join(script_texts)
+        literals = re.findall(r"""['"]([^'"\\]{12,400})['"]""", joined_script)
+        filtered = []
+        for s in literals:
+            if any(tok in s for tok in ("function", "document.", "innerHTML", "addEventListener", "classList", "px", "rgba", "http://", "https://")):
+                continue
+            if s not in seen:
+                seen.add(s)
+                filtered.append(s)
+        if filtered:
+            doc.add_heading("Konten / Soal dari Halaman", level=1)
+            for s in filtered[:150]:
+                doc.add_paragraph(s)
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    return buf
+
+
 def get_agy_env():
     env = os.environ.copy()
     env["HOME"] = str(HOME_DIR)
@@ -120,17 +218,30 @@ def worker_loop():
         job["status"] = "running"
         job["started_at"] = time.time()
         mgmp_slug = job["mgmp_slug"]
+        mode = job.get("mode", "web")
         ws_dir = WORKSPACES_DIR / mgmp_slug
         ws_dir.mkdir(parents=True, exist_ok=True)
 
-        system_hint = (
-            "[Instruksi Sistem untuk Studio Guru SMAN 1 Juwana]: "
-            "Buat atau perbarui aplikasi/media/kuis web interaktif yang diminta guru langsung di folder kerja ini. "
-            "Pastikan file utama bernama index.html (satu file HTML lengkap dengan CSS & JS di dalamnya) "
-            "yang rapi, menarik, dan responsif untuk layar HP Android. "
-            "Jangan menjalankan perintah shell sistem yang tidak perlu. "
-            "Setelah selesai, berikan ringkasan singkat dalam Bahasa Indonesia.\n\nPermintaan Guru:\n"
-        )
+        if mode == "files":
+            system_hint = (
+                "[Instruksi Sistem untuk Operasi File Guru SMAN 1 Juwana]: "
+                "Anda bekerja di folder kerja yang berisi file-file yang diunggah guru. "
+                "Periksa file yang tersedia di folder ini, lalu jalankan operasi yang diminta guru "
+                "(boleh membuat dan menjalankan skrip Python dengan openpyxl, python-docx, pypdf, dll.). "
+                "Simpan file hasil di folder kerja ini dengan nama yang jelas, dan sebutkan nama file hasil di ringkasan Bahasa Indonesia.\n\nPermintaan Guru:\n"
+            )
+            exec_flags = ["--mode", "auto", "--dangerously-skip-permissions"]
+        else:
+            system_hint = (
+                "[Instruksi Sistem untuk Studio Guru SMAN 1 Juwana]: "
+                "Buat atau perbarui aplikasi/media/kuis web interaktif yang diminta guru langsung di folder kerja ini. "
+                "Pastikan file utama bernama index.html (satu file HTML lengkap dengan CSS & JS di dalamnya) "
+                "yang rapi, menarik, dan responsif untuk layar HP Android. "
+                "Jangan menjalankan perintah shell sistem yang tidak perlu. "
+                "Setelah selesai, berikan ringkasan singkat dalam Bahasa Indonesia.\n\nPermintaan Guru:\n"
+            )
+            exec_flags = ["--mode", "accept-edits"]
+
         full_prompt = system_hint + job["prompt"]
 
         cmd = [
@@ -139,13 +250,13 @@ def worker_loop():
             full_prompt,
             "--output-format",
             "json",
-            "--mode",
-            "accept-edits",
+            *exec_flags,
             "--print-timeout",
             "4m",
         ]
         st = load_state()
-        conv_id = st.get("conversations", {}).get(mgmp_slug)
+        conv_key = f"{mgmp_slug}:{mode}"
+        conv_id = st.get("conversations", {}).get(conv_key)
         if conv_id and not job.get("reset"):
             cmd.extend(["--conversation", conv_id])
 
@@ -174,7 +285,7 @@ def worker_loop():
                 if new_conv:
                     with state_lock:
                         s = load_state()
-                        s.setdefault("conversations", {})[mgmp_slug] = new_conv
+                        s.setdefault("conversations", {})[conv_key] = new_conv
                         save_state(s)
                 job["status"] = "done"
                 job["response"] = data.get("response", "Selesai dibuat.")
@@ -286,6 +397,13 @@ INDEX_HTML = """<!DOCTYPE html>
   </div>
 </header>
 <div class="wrap">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eff6ff;border-color:#bfdbfe;">
+    <div>
+      <strong>Butuh olah Excel, Word, atau PDF?</strong>
+      <div class="muted">Upload file dari HP, proses dengan AI, lalu download hasilnya.</div>
+    </div>
+    <a href="/files" class="btn" style="text-decoration:none;">Operasi File &rarr;</a>
+  </div>
   <div class="card">
     <label for="mgmp">1. Pilih Kelompok MGMP</label>
     <select id="mgmp">
@@ -295,8 +413,11 @@ INDEX_HTML = """<!DOCTYPE html>
     </select>
     <div class="row" style="margin-top:8px;">
       <input type="text" id="customMgmp" placeholder="Atau ketik nama mapel/guru sendiri (opsional)" style="flex:1;">
-      <a id="previewLinkTop" href="#" target="_blank" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;">Buka Preview</a>
-      <a id="downloadLinkTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;">Download HTML</a>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <a id="previewLinkTop" href="#" target="_blank" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Buka Preview</a>
+      <a id="downloadLinkTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Download HTML</a>
+      <a id="downloadWordTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Download Word</a>
     </div>
   </div>
 
@@ -320,8 +441,9 @@ INDEX_HTML = """<!DOCTYPE html>
     <label>3. Status &amp; Hasil</label>
     <div id="statusBox" class="status-box">Menunggu...</div>
     <div class="row" id="previewActions" style="display:none;">
-      <a id="previewBtn" href="#" target="_blank" class="btn btn-ok">Buka Hasil di HP Sekarang</a>
-      <a id="downloadBtn" href="#" class="btn btn-sec">Download HTML</a>
+      <a id="previewBtn" href="#" target="_blank" class="btn btn-ok" style="text-decoration:none;">Buka Hasil di HP Sekarang</a>
+      <a id="downloadBtn" href="#" class="btn btn-sec" style="text-decoration:none;">Download HTML</a>
+      <a id="downloadWordBtn" href="#" class="btn btn-sec" style="text-decoration:none;">Download Word (.docx)</a>
     </div>
   </div>
 </div>
@@ -348,6 +470,7 @@ function updateTopPreview() {
   const slug = slugify(currentMgmp());
   document.getElementById("previewLinkTop").href = "/preview/" + slug + "/";
   document.getElementById("downloadLinkTop").href = "/download/" + slug + "/";
+  document.getElementById("downloadWordTop").href = "/download-word/" + slug + "/";
 }
 document.getElementById("mgmp").addEventListener("change", updateTopPreview);
 document.getElementById("customMgmp").addEventListener("input", updateTopPreview);
@@ -372,7 +495,7 @@ async function submitPrompt(reset) {
     const res = await fetch("/api/run", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({ mgmp, prompt, reset })
+      body: JSON.stringify({ mgmp, prompt, reset, mode: "web" })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Gagal mengirim");
@@ -399,6 +522,7 @@ function pollJob(jobId, slug) {
         const ts = Date.now();
         document.getElementById("previewBtn").href = "/preview/" + slug + "/?t=" + ts;
         document.getElementById("downloadBtn").href = "/download/" + slug + "/?t=" + ts;
+        document.getElementById("downloadWordBtn").href = "/download-word/" + slug + "/?t=" + ts;
         document.getElementById("previewActions").style.display = "flex";
         document.getElementById("sendBtn").disabled = false;
       } else if (j.status === "error") {
@@ -555,10 +679,241 @@ async function useOAuthMode() {
 </html>
 """
 
+FILES_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operasi File — Antigravity Studio Guru</title>
+<style>
+  :root { --bg:#f4f7fb; --card:#ffffff; --primary:#1a73e8; --primary-d:#1557b0; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; --err:#d93025; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:linear-gradient(135deg,#0f766e,#115e59); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .top-links { display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:0.85rem; gap:8px; flex-wrap:wrap; }
+  .top-links a { color:#fff; text-decoration:underline; }
+  .wrap { max-width:720px; margin:16px auto; padding:0 12px 48px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+  label { display:block; font-weight:600; margin-bottom:6px; font-size:0.95rem; }
+  select, input[type=text], textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:1rem; font-family:inherit; background:#fff; }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px; }
+  .chip { background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:999px; padding:6px 12px; font-size:0.82rem; cursor:pointer; }
+  .btn { background:var(--primary); color:#fff; border:none; border-radius:8px; padding:11px 16px; font-size:0.95rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .btn-sec { background:#eef2f6; color:var(--text); }
+  .btn-ok { background:var(--ok); }
+  .btn-del { background:#fee2e2; color:#b91c1c; padding:6px 10px; font-size:0.8rem; }
+  .btn-dl { background:#e0f2fe; color:#0369a1; padding:6px 10px; font-size:0.8rem; }
+  .file-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .file-item:last-child { border-bottom:none; }
+  .file-name { font-weight:600; word-break:break-word; font-size:0.92rem; }
+  .file-meta { font-size:0.78rem; color:var(--muted); }
+  .status-box { padding:12px; border-radius:8px; background:#f8fafc; border:1px solid var(--border); font-size:0.9rem; white-space:pre-wrap; }
+  .muted { color:var(--muted); font-size:0.82rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Operasi File Guru</h1>
+  <p>Olah Excel, Word, &amp; PDF dengan Antigravity langsung dari HP</p>
+  <div class="top-links">
+    <a href="/">&larr; Kembali ke Studio Kuis &amp; Web</a>
+    <a href="/admin">Admin / Ganti Akun</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="card">
+    <label for="mgmp">1. Pilih Kelompok MGMP</label>
+    <select id="mgmp">
+      {% for m in mgmps %}
+      <option value="{{ m }}">{{ m }}</option>
+      {% endfor %}
+    </select>
+    <div class="row">
+      <input type="text" id="customMgmp" placeholder="Atau ketik nama mapel/guru sendiri (opsional)" style="flex:1;">
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="fileInput">2. Upload &amp; Daftar File di Workspace</label>
+    <p class="muted" style="margin:0 0 8px;">Unggah file Excel (.xlsx/.csv), Word (.docx), atau PDF dari HP Anda.</p>
+    <div class="row">
+      <input type="file" id="fileInput" multiple style="flex:1;">
+      <button type="button" id="uploadBtn" class="btn btn-ok" onclick="uploadFiles()">Upload File</button>
+    </div>
+    <div id="uploadMsg" class="muted" style="margin-top:6px;"></div>
+    <div id="fileList" style="margin-top:12px;">Memuat daftar file...</div>
+  </div>
+
+  <div class="card">
+    <label for="prompt">3. Perintah Operasi File</label>
+    <div class="chips">
+      <button type="button" class="chip" onclick="useFileTpl('gabung')">Gabung Nilai Excel</button>
+      <button type="button" class="chip" onclick="useFileTpl('analisis')">Analisis Nilai / Soal</button>
+      <button type="button" class="chip" onclick="useFileTpl('soal_pdf')">Buat Soal Word dari PDF</button>
+      <button type="button" class="chip" onclick="useFileTpl('mailmerge')">Mail Merge Word + Excel</button>
+    </div>
+    <textarea id="prompt" placeholder="Contoh: Baca file nilai_uh.xlsx dan template_rapor.xlsx, cocokkan nama siswa, masukkan nilainya ke template, lalu simpan sebagai hasil_rapor.xlsx."></textarea>
+    <div class="row">
+      <button id="sendBtn" class="btn" onclick="submitFileJob(false)">Proses File dengan Antigravity</button>
+      <button id="resetBtn" class="btn btn-sec" onclick="submitFileJob(true)">Mulai Baru (Reset)</button>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;">
+    <label>4. Status &amp; Hasil</label>
+    <div id="statusBox" class="status-box">Menunggu...</div>
+  </div>
+</div>
+
+<script>
+const FILE_TPL = {
+  gabung: "Baca file nilai sumber dan file template Excel yang ada di folder ini. Cocokkan data berdasarkan Nama atau NISN siswa, masukkan nilainya ke template, lalu simpan hasilnya sebagai file Excel baru bernama hasil_nilai.xlsx.",
+  analisis: "Analisis file Excel/CSV hasil nilai siswa di folder ini: hitung rata-rata, nilai tertinggi dan terendah, jumlah siswa tuntas serta remedial, lalu simpan rekap lengkapnya ke file analisis_nilai.xlsx.",
+  soal_pdf: "Baca file materi (PDF atau Word) yang ada di folder ini, lalu buatkan 10 soal HOTS pilihan ganda lengkap dengan kisi-kisi dan kunci jawabannya dalam file Word baru bernama soal_hots.docx.",
+  mailmerge: "Gunakan data daftar nama di file Excel dan template dokumen Word yang ada di folder ini untuk membuat dokumen hasil gabungan siap cetak bernama hasil_gabungan.docx."
+};
+
+function currentMgmp() {
+  const c = document.getElementById("customMgmp").value.trim();
+  return c || document.getElementById("mgmp").value;
+}
+function slugify(s) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "umum";
+}
+function useFileTpl(k) {
+  document.getElementById("prompt").value = FILE_TPL[k];
+}
+function formatBytes(b) {
+  if (b < 1024) return b + " B";
+  if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+  return (b / 1048576).toFixed(1) + " MB";
+}
+
+async function loadFiles() {
+  const slug = slugify(currentMgmp());
+  const box = document.getElementById("fileList");
+  try {
+    const r = await fetch("/api/files/" + slug);
+    const d = await r.json();
+    if (!d.files || d.files.length === 0) {
+      box.innerHTML = '<div class="muted">Belum ada file di workspace MGMP ini.</div>';
+      return;
+    }
+    box.innerHTML = d.files.map(f => `
+      <div class="file-item">
+        <div>
+          <div class="file-name">${f.name}</div>
+          <div class="file-meta">${formatBytes(f.size)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <a class="btn btn-dl" href="/api/files/${slug}/download/${encodeURIComponent(f.name)}">Download</a>
+          <button type="button" class="btn btn-del" onclick="deleteFile('${encodeURIComponent(f.name)}')">Hapus</button>
+        </div>
+      </div>
+    `).join("");
+  } catch (e) {
+    box.innerHTML = '<div class="muted">Gagal memuat daftar file.</div>';
+  }
+}
+
+async function uploadFiles() {
+  const input = document.getElementById("fileInput");
+  if (!input.files.length) { alert("Pilih file terlebih dahulu."); return; }
+  const slug = slugify(currentMgmp());
+  const fd = new FormData();
+  for (const f of input.files) fd.append("files", f);
+  document.getElementById("uploadBtn").disabled = true;
+  document.getElementById("uploadMsg").textContent = "Mengunggah file...";
+  try {
+    const r = await fetch("/api/files/" + slug + "/upload", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Gagal upload");
+    document.getElementById("uploadMsg").textContent = d.message;
+    input.value = "";
+    await loadFiles();
+  } catch (e) {
+    document.getElementById("uploadMsg").textContent = "Error: " + e.message;
+  } finally {
+    document.getElementById("uploadBtn").disabled = false;
+  }
+}
+
+async function deleteFile(encodedName) {
+  if (!confirm("Hapus file ini dari workspace?")) return;
+  const slug = slugify(currentMgmp());
+  await fetch("/api/files/" + slug + "/delete/" + encodedName, { method: "DELETE" });
+  await loadFiles();
+}
+
+let pollTimer = null;
+async function submitFileJob(reset) {
+  const prompt = document.getElementById("prompt").value.trim();
+  if (!prompt) { alert("Tulis perintah terlebih dahulu."); return; }
+  const mgmp = currentMgmp();
+  document.getElementById("sendBtn").disabled = true;
+  document.getElementById("resultCard").style.display = "block";
+  document.getElementById("statusBox").textContent = "Mengirim tugas ke antrean VPS...";
+  try {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ mgmp, prompt, reset, mode: "files" })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gagal mengirim");
+    pollFileJob(data.job_id);
+  } catch (e) {
+    document.getElementById("statusBox").textContent = "Error: " + e.message;
+    document.getElementById("sendBtn").disabled = false;
+  }
+}
+
+function pollFileJob(jobId) {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const r = await fetch("/api/job/" + jobId);
+      const j = await r.json();
+      if (j.status === "queued") {
+        document.getElementById("statusBox").textContent = "Menunggu antrean (posisi #" + j.position + ")...";
+      } else if (j.status === "running") {
+        document.getElementById("statusBox").textContent = "Antigravity sedang memproses file untuk MGMP " + j.mgmp + "...";
+      } else if (j.status === "done") {
+        clearInterval(pollTimer);
+        document.getElementById("statusBox").textContent = j.response + "\\n\\nDaftar file di bagian 2 sudah diperbarui. Silakan klik Download pada file hasil.";
+        document.getElementById("sendBtn").disabled = false;
+        await loadFiles();
+      } else if (j.status === "error") {
+        clearInterval(pollTimer);
+        document.getElementById("statusBox").textContent = "Gagal: " + j.error;
+        document.getElementById("sendBtn").disabled = false;
+      }
+    } catch (e) {}
+  }, 2000);
+}
+
+document.getElementById("mgmp").addEventListener("change", loadFiles);
+document.getElementById("customMgmp").addEventListener("change", loadFiles);
+loadFiles();
+</script>
+</body>
+</html>
+"""
+
 
 @app.route("/")
 def index():
     return render_template_string(INDEX_HTML, mgmps=DEFAULT_MGMPS)
+
+
+@app.route("/files")
+def files_page():
+    return render_template_string(FILES_HTML, mgmps=DEFAULT_MGMPS)
 
 
 @app.route("/api/run", methods=["POST"])
@@ -567,6 +922,7 @@ def api_run():
     mgmp = (data.get("mgmp") or "Umum").strip()
     prompt = (data.get("prompt") or "").strip()
     reset = bool(data.get("reset"))
+    mode = "files" if data.get("mode") == "files" else "web"
     if not prompt:
         return jsonify({"error": "Prompt tidak boleh kosong"}), 400
     job_id = str(uuid.uuid4())[:8]
@@ -577,6 +933,7 @@ def api_run():
         "mgmp_slug": mgmp_slug,
         "prompt": prompt,
         "reset": reset,
+        "mode": mode,
         "status": "queued",
         "created_at": time.time(),
     }
@@ -616,19 +973,84 @@ def download_html(mgmp_slug):
     ws_dir = WORKSPACES_DIR / slug
     if not ws_dir.exists():
         return "<h3>Belum ada hasil untuk MGMP ini. Silakan buat lewat halaman utama.</h3>", 404
-    if (ws_dir / "index.html").is_file():
-        target_name = "index.html"
-    else:
-        htmls = sorted([p.name for p in ws_dir.glob("*.html")])
-        if not htmls:
-            return "<h3>Belum ada file HTML untuk MGMP ini.</h3>", 404
-        target_name = htmls[0]
+    target_name = resolve_html_target(ws_dir)
+    if not target_name:
+        return "<h3>Belum ada file HTML untuk MGMP ini.</h3>", 404
     return send_from_directory(
         ws_dir,
         target_name,
         as_attachment=True,
         download_name=f"{slug}-{target_name}",
     )
+
+
+@app.route("/download-word/<mgmp_slug>/")
+def download_word(mgmp_slug):
+    slug = slugify(mgmp_slug)
+    ws_dir = WORKSPACES_DIR / slug
+    if not ws_dir.exists():
+        return "<h3>Belum ada hasil untuk MGMP ini. Silakan buat lewat halaman utama.</h3>", 404
+    target_name = resolve_html_target(ws_dir)
+    if not target_name:
+        return "<h3>Belum ada file HTML untuk dikonversi ke Word.</h3>", 404
+    html_text = (ws_dir / target_name).read_text(encoding="utf-8", errors="replace")
+    buf = html_to_docx_bytes(html_text, title_hint=f"Materi {slug}")
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"{slug}-{Path(target_name).stem}.docx",
+        mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+
+@app.route("/api/files/<mgmp_slug>")
+def api_files_list(mgmp_slug):
+    ws_dir = WORKSPACES_DIR / slugify(mgmp_slug)
+    if not ws_dir.exists():
+        return jsonify({"files": []})
+    items = []
+    for p in sorted(ws_dir.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True):
+        if p.is_file() and not p.name.startswith("."):
+            items.append({"name": p.name, "size": p.stat().st_size})
+    return jsonify({"files": items})
+
+
+@app.route("/api/files/<mgmp_slug>/upload", methods=["POST"])
+def api_files_upload(mgmp_slug):
+    ws_dir = WORKSPACES_DIR / slugify(mgmp_slug)
+    ws_dir.mkdir(parents=True, exist_ok=True)
+    uploaded = request.files.getlist("files")
+    if not uploaded:
+        return jsonify({"error": "Tidak ada file yang dikirim"}), 400
+    saved = []
+    for f in uploaded:
+        if not f or not f.filename:
+            continue
+        fname = safe_filename(f.filename)
+        f.save(ws_dir / fname)
+        saved.append(fname)
+    if not saved:
+        return jsonify({"error": "File tidak valid"}), 400
+    return jsonify({"message": f"Berhasil mengunggah: {', '.join(saved)}", "files": saved})
+
+
+@app.route("/api/files/<mgmp_slug>/download/<path:filename>")
+def api_files_download(mgmp_slug, filename):
+    ws_dir = (WORKSPACES_DIR / slugify(mgmp_slug)).resolve()
+    target = (ws_dir / filename).resolve()
+    if ws_dir not in target.parents or not target.is_file():
+        return "<h3>File tidak ditemukan.</h3>", 404
+    return send_from_directory(ws_dir, target.name, as_attachment=True, download_name=target.name)
+
+
+@app.route("/api/files/<mgmp_slug>/delete/<path:filename>", methods=["DELETE"])
+def api_files_delete(mgmp_slug, filename):
+    ws_dir = (WORKSPACES_DIR / slugify(mgmp_slug)).resolve()
+    target = (ws_dir / filename).resolve()
+    if ws_dir not in target.parents or not target.is_file():
+        return jsonify({"error": "File tidak ditemukan"}), 404
+    target.unlink(missing_ok=True)
+    return jsonify({"message": "File dihapus"})
 
 
 @app.route("/admin")
