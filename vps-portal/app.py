@@ -1,3 +1,4 @@
+import csv
 import fcntl
 import io
 import json
@@ -7,12 +8,14 @@ import queue
 import re
 import select
 import shutil
+import sqlite3
 import struct
 import subprocess
 import termios
 import threading
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from bs4 import BeautifulSoup
 from docx import Document
@@ -23,13 +26,14 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET", "agy-sman1juwana-secret-key-2026")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
-ADMIN_PIN = os.environ.get("ADMIN_PIN", "juwana2026")
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "Pass-sementara09")
 AGY_BIN = "/home/agyweb/.local/bin/agy"
 HOME_DIR = Path("/home/agyweb")
 WORKSPACES_DIR = HOME_DIR / "workspaces"
 DATA_DIR = Path("/opt/agy-portal/data")
 STATE_FILE = DATA_DIR / "state.json"
 KEY_FILE = DATA_DIR / "gemini_key.txt"
+DB_FILE = DATA_DIR / "iht_results.db"
 SETTINGS_FILE = HOME_DIR / ".gemini" / "antigravity-cli" / "settings.json"
 
 WORKSPACES_DIR.mkdir(parents=True, exist_ok=True)
@@ -79,6 +83,237 @@ def load_state():
 
 def save_state(st):
     STATE_FILE.write_text(json.dumps(st, indent=2), encoding="utf-8")
+
+
+def init_db():
+    with sqlite3.connect(DB_FILE) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS test_submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                test_type TEXT NOT NULL,
+                unit_kerja TEXT NOT NULL,
+                nama_lengkap TEXT NOT NULL,
+                nip TEXT NOT NULL,
+                mata_pelajaran TEXT NOT NULL,
+                score REAL NOT NULL,
+                correct_count INTEGER NOT NULL,
+                total_questions INTEGER NOT NULL,
+                answers_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+
+
+init_db()
+
+
+def save_test_submission(test_type, unit_kerja, nama_lengkap, nip, mata_pelajaran, score, correct_count, total_questions, answers):
+    wib_now = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d %H:%M:%S WIB")
+    with sqlite3.connect(DB_FILE) as conn:
+        conn.execute(
+            """
+            INSERT INTO test_submissions
+            (test_type, unit_kerja, nama_lengkap, nip, mata_pelajaran, score, correct_count, total_questions, answers_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (test_type, unit_kerja, nama_lengkap, nip, mata_pelajaran, score, correct_count, total_questions, json.dumps(answers), wib_now),
+        )
+        conn.commit()
+
+
+def get_test_submissions():
+    with sqlite3.connect(DB_FILE) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM test_submissions ORDER BY id DESC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+PRETEST_QUESTIONS = [
+    {
+        "q": "Apa perbedaan utama antara AI chat biasa dengan Agentic AI (seperti Antigravity)?",
+        "opts": [
+            "AI chat biasa hanya memberi jawaban teks, sedangkan Agentic AI dapat langsung membuat/mengubah file dan menjalankan skrip di workspace.",
+            "Agentic AI hanya bisa digunakan untuk menerjemahkan bahasa asing.",
+            "AI chat biasa tidak memerlukan koneksi internet, sedangkan Agentic AI selalu offline.",
+            "Tidak ada perbedaan, keduanya hanya menghasilkan teks di layar chat.",
+        ],
+        "ans": 0,
+        "exp": "Agentic AI tidak hanya menjawab pertanyaan, tetapi mampu mengeksekusi tugas nyata seperti membuat file HTML, mengolah Excel/Word, dan menjalankan skrip di workspace.",
+    },
+    {
+        "q": "Unsur apa yang paling penting dicantumkan dalam prompt agar AI menghasilkan evaluasi pembelajaran yang tepat sasaran?",
+        "opts": [
+            "Cukup mengetik satu kata: 'Buat soal'.",
+            "Mata pelajaran, kelas/fase, materi pokok, level kognitif (mis. HOTS), jumlah soal, dan format hasil yang diinginkan.",
+            "Hanya warna latar belakang halaman web.",
+            "Daftar nama seluruh kepala sekolah di kabupaten.",
+        ],
+        "ans": 1,
+        "exp": "Prompt yang spesifik (mapel, fase, materi, level HOTS, jumlah soal, format output) menghasilkan evaluasi yang jauh lebih akurat.",
+    },
+    {
+        "q": "Pada portal Antigravity Studio Guru, fungsi utama halaman 'Operasi File' (/files) bagi guru yang memakai HP adalah...",
+        "opts": [
+            "Mengganti wallpaper HP peserta pelatihan.",
+            "Mengunggah file Excel/Word/PDF dari HP untuk diolah AI di server, lalu mengunduh file hasilnya.",
+            "Mengirim pesan WhatsApp massal ke orang tua siswa.",
+            "Menghapus seluruh aplikasi bawaan Android.",
+        ],
+        "ans": 1,
+        "exp": "Halaman Operasi File memungkinkan guru mengunggah file (.xlsx, .docx, .pdf) dari HP, memprosesnya dengan Antigravity di VPS, lalu mengunduh hasilnya.",
+    },
+    {
+        "q": "Sikap etis dan profesional yang wajib dilakukan guru setelah AI selesai membuat soal atau mengolah data nilai adalah...",
+        "opts": [
+            "Langsung membagikan ke siswa tanpa membaca ulang.",
+            "Memverifikasi kebenaran konsep materi, kunci jawaban, dan menjaga kerahasiaan data pribadi siswa.",
+            "Menghapus nama pembuat soal asli dan mengklaim sebagai karya tanpa revisi.",
+            "Mengunggah seluruh data NIK siswa ke media sosial.",
+        ],
+        "ans": 1,
+        "exp": "AI adalah asisten; tanggung jawab verifikasi akurasi materi, kunci jawaban, serta privasi data tetap berada di tangan guru.",
+    },
+    {
+        "q": "Mengapa di portal guru diminta memilih Kelompok MGMP (atau mengetik nama mapel) sebelum membuat kuis/operasi file?",
+        "opts": [
+            "Agar hasil file setiap mapel tersimpan rapi di folder workspace masing-masing dan tidak saling tertimpa.",
+            "Agar baterai HP menjadi lebih hemat.",
+            "Karena portal hanya mendukung satu mata pelajaran saja.",
+            "Untuk membatasi akses internet WiFi sekolah.",
+        ],
+        "ans": 0,
+        "exp": "Setiap MGMP memiliki folder workspace terpisah di server sehingga file dan riwayat percakapan tidak tercampur.",
+    },
+    {
+        "q": "Jika kuis web yang dihasilkan AI belum memiliki pembahasan di setiap nomor, langkah terbaik yang dapat dilakukan guru adalah...",
+        "opts": [
+            "Menutup browser dan mengulang dari awal dengan perangkat lain.",
+            "Mengetik perintah revisi lanjutan (misalnya: 'Tambahkan pembahasan detail di setiap nomor soal').",
+            "Mengubah ekstensi file dari .html menjadi .mp3.",
+            "Mengganti PIN admin di server.",
+        ],
+        "ans": 1,
+        "exp": "Antigravity menyimpan konteks percakapan per workspace sehingga guru cukup memberi perintah revisi lanjutan.",
+    },
+    {
+        "q": "Di halaman utama Studio Kuis & Media Ajar, tersedia tombol 'Download HTML' dan 'Download Word (.docx)'. Kapan format Word (.docx) paling tepat digunakan?",
+        "opts": [
+            "Saat ingin menjalankan kuis dengan timer interaktif langsung di browser HP siswa.",
+            "Saat guru ingin mengedit naskah soal/materi untuk dicetak atau dilampirkan sebagai dokumen administrasi.",
+            "Saat ingin memutar video animasi 3D.",
+            "Saat ingin menghitung rumus Excel secara otomatis.",
+        ],
+        "ans": 1,
+        "exp": "Format Word (.docx) memudahkan guru menyunting tata letak naskah untuk keperluan cetak atau arsip administrasi sekolah.",
+    },
+    {
+        "q": "Apa tujuan utama sesi 'Unjuk Kerja Peserta' (10.30 – 11.30 WIB) dalam rundown IHT?",
+        "opts": [
+            "Menguji coba (live try-out) kuis/evaluasi karya MGMP, memverifikasi kelayakan isi, dan saling memberi umpan balik.",
+            "Menginstal ulang sistem operasi laptop seluruh peserta.",
+            "Menghapus seluruh file hasil karya sebelum acara ditutup.",
+            "Mengganti jadwal pelajaran semester depan.",
+        ],
+        "ans": 0,
+        "exp": "Sesi Unjuk Kerja bertujuan menguji coba hasil karya antar-MGMP, memverifikasi kualitas soal, dan menyempurnakannya.",
+    },
+]
+
+POSTTEST_QUESTIONS = [
+    {
+        "q": "Seorang guru hanya membawa HP Android dan ingin memasukkan nilai dari file 'nilai_uh.xlsx' ke 'template_rapor.xlsx' berdasarkan Nama siswa. Fitur portal mana yang harus dibuka?",
+        "opts": [
+            "Halaman Operasi File (/files): upload kedua file Excel, tulis perintah pencocokan nilai, lalu download hasil Excel-nya.",
+            "Halaman Admin (/admin): mengganti PIN admin.",
+            "Halaman Preview (/preview): mengetik nilai satu per satu secara manual.",
+            "Tidak mungkin dilakukan karena HP Android tidak punya Python.",
+        ],
+        "ans": 0,
+        "exp": "Eksekusi Python berjalan di VPS melalui halaman Operasi File (/files), sehingga HP cukup digunakan untuk upload, memberi perintah, dan download hasil.",
+    },
+    {
+        "q": "Manakah contoh prompt yang paling efektif untuk membuat evaluasi HOTS di Studio Guru?",
+        "opts": [
+            "Buatkan soal.",
+            "Buatkan kuis IPA yang bagus.",
+            "Buatkan web kuis interaktif 5 soal pilihan ganda HOTS (C4-C5) Fisika Kelas X materi Hukum Newton, lengkap dengan timer, skor otomatis, dan pembahasan tiap nomor.",
+            "Tolong buatkan halaman web warna biru.",
+        ],
+        "ans": 2,
+        "exp": "Prompt tersebut memuat mapel, jenjang, materi, level kognitif HOTS (C4-C5), jumlah soal, serta fitur interaktif yang jelas.",
+    },
+    {
+        "q": "Guru memiliki file PDF modul ajar di HP dan ingin membuat 10 soal HOTS beserta kisi-kisi dalam format Word (.docx) yang bersumber dari PDF tersebut. Urutan langkah yang benar adalah...",
+        "opts": [
+            "Buka /files → pilih MGMP → Upload file PDF → pilih/tulis perintah pembuatan soal Word dari PDF → Proses → Download file .docx hasil.",
+            "Buka /admin → masukkan kunci API → tutup browser.",
+            "Ubah nama file .pdf menjadi .docx langsung di file manager HP.",
+            "Ketik ulang seluruh isi PDF ke kolom chat satu paragraf demi satu paragraf.",
+        ],
+        "ans": 0,
+        "exp": "Dengan mengunggah PDF ke /files, Antigravity membaca langsung isi PDF tersebut dan menghasilkan file .docx yang siap diunduh.",
+    },
+    {
+        "q": "Setelah kuis interaktif selesai dibuat oleh AI, ditemukan 1 soal yang kunci jawabannya kurang tepat menurut kurikulum. Apa yang harus dilakukan guru?",
+        "opts": [
+            "Tetap memakainya karena hasil AI dianggap selalu 100% benar.",
+            "Memeriksa kembali dan segera memberi perintah revisi kepada AI untuk memperbaiki soal/kunci jawaban tersebut sebelum dipakai siswa.",
+            "Membiarkan siswa menebak sendiri jawabannya.",
+            "Menghapus seluruh mata pelajaran dari daftar MGMP.",
+        ],
+        "ans": 1,
+        "exp": "Guru memegang kendali penuh atas kualitas akademik soal; setiap temuan kekeliruan wajib direvisi sebelum diujikan.",
+    },
+    {
+        "q": "Mengapa guru disarankan menggunakan tombol 'Mulai Baru (Reset)' hanya ketika ingin membuat proyek yang benar-benar baru di workspace yang sama?",
+        "opts": [
+            "Karena tombol 'Kirim ke Antigravity' mempertahankan konteks proyek sebelumnya untuk revisi, sedangkan 'Mulai Baru' memulai sesi percakapan baru.",
+            "Karena tombol 'Mulai Baru' menghapus seluruh akun Google di server.",
+            "Karena tombol 'Kirim ke Antigravity' hanya bisa ditekan satu kali seumur hidup.",
+            "Karena tombol 'Mulai Baru' mengubah format file menjadi PDF.",
+        ],
+        "ans": 0,
+        "exp": "Menjaga sesi percakapan memudahkan revisi bertahap; Reset hanya diperlukan saat berpindah topik/proyek baru agar konteks lama tidak terbawa.",
+    },
+    {
+        "q": "Dalam praktik pembuatan evaluasi di Sesi 2, guru ingin membagikan kuis agar bisa langsung dikerjakan siswa di HP sekaligus menyimpan arsip naskahnya di Word. Fitur portal yang mendukung kebutuhan ini adalah...",
+        "opts": [
+            "Gunakan 'Buka Hasil / Download HTML' untuk kuis interaktif dan 'Download Word (.docx)' untuk naskah dokumennya.",
+            "Hanya tersedia format gambar PNG saja.",
+            "Harus mengetik ulang seluruh soal di Microsoft Word secara manual.",
+            "Mengambil screenshot satu per satu dari layar HP.",
+        ],
+        "ans": 0,
+        "exp": "Halaman 1 menyediakan kedua opsi unduhan sekaligus: HTML interaktif untuk dijalankan di browser dan .docx untuk dokumentasi/cetak.",
+    },
+    {
+        "q": "Jika pada saat pelatihan berlangsung kuota akun Google utama di VPS habis, tindakan cepat apa yang tersedia di halaman Admin (/admin)?",
+        "opts": [
+            "Login ulang dengan akun Google cadangan melalui OAuth atau mengaktifkan GEMINI_API_KEY cadangan.",
+            "Membeli VPS baru dan menginstal ulang Debian dari awal.",
+            "Mematikan seluruh server selama 24 jam.",
+            "Mengganti nama domain sekolah.",
+        ],
+        "ans": 0,
+        "exp": "Halaman /admin sudah dilengkapi fitur ganti akun Google OAuth dan opsi cadangan GEMINI_API_KEY.",
+    },
+    {
+        "q": "Indikator keberhasilan peserta pada sesi Unjuk Kerja (10.30 – 11.30 WIB) ditunjukkan oleh kemampuan berikut, KECUALI...",
+        "opts": [
+            "Menayangkan dan menguji coba kuis/evaluasi karya MGMP lewat tautan preview.",
+            "Memverifikasi kesesuaian materi, tingkat kognitif soal, dan kunci jawaban.",
+            "Memberikan masukan konstruktif atas karya kelompok MGMP lain.",
+            "Menyerahkan seluruh penilaian siswa kepada AI tanpa pengecekan guru.",
+        ],
+        "ans": 3,
+        "exp": "AI hanya membantu proses pembuatan dan pengolahan; keputusan pedagogis dan verifikasi akhir tetap menjadi tanggung jawab guru.",
+    },
+]
 
 
 def slugify(name: str) -> str:
@@ -397,12 +632,15 @@ INDEX_HTML = """<!DOCTYPE html>
   </div>
 </header>
 <div class="wrap">
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eff6ff;border-color:#bfdbfe;">
-    <div>
-      <strong>Butuh olah Excel, Word, atau PDF?</strong>
-      <div class="muted">Upload file dari HP, proses dengan AI, lalu download hasilnya.</div>
+  <div class="card" style="background:#f8fafc;padding:12px;">
+    <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Menu Pelatihan IHT — SMAN 1 Juwana</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/tp" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">1. TP &amp; Indikator</a>
+      <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">2. Pre-Test</a>
+      <a href="/modul" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#e0f2fe;color:#075985;">3. Modul Teori &amp; Praktik</a>
+      <a href="/posttest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#dcfce7;color:#166534;">4. Post-Test</a>
+      <a href="/files" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">5. Operasi File &rarr;</a>
     </div>
-    <a href="/files" class="btn" style="text-decoration:none;">Operasi File &rarr;</a>
   </div>
   <div class="card">
     <label for="mgmp">1. Pilih Kelompok MGMP</label>
@@ -612,7 +850,48 @@ ADMIN_HTML = """<!DOCTYPE html>
   </div>
 
   <div class="card">
-    <h3>3. Antrean &amp; Aktivitas Terbaru</h3>
+    <h3>3. Rekap Pre-Test &amp; Post-Test (SQLite)</h3>
+    <p style="font-size:0.88rem;color:#475569;">
+      Total Pre-Test: <strong>{{ stats.pre_count }}</strong> (Rata-rata: <strong>{{ stats.pre_avg }}</strong>) &nbsp;|&nbsp;
+      Total Post-Test: <strong>{{ stats.post_count }}</strong> (Rata-rata: <strong>{{ stats.post_avg }}</strong>)
+    </p>
+    <div style="margin-bottom:10px;">
+      <a href="/admin/export-tests.csv" class="btn btn-ok" style="font-size:0.85rem;padding:8px 12px;">Download Rekap CSV (Excel)</a>
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;">
+            <th style="padding:8px;border:1px solid #cbd5e1;">Waktu</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">Tes</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">Nama Lengkap</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">NIP</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">Unit Kerja</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">Mapel</th>
+            <th style="padding:8px;border:1px solid #cbd5e1;">Skor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in test_rows %}
+          <tr>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;white-space:nowrap;">{{ r.created_at }}</td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;"><span class="badge">{{ r.test_type|upper }}</span></td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;">{{ r.nama_lengkap }}</td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;">{{ r.nip }}</td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;">{{ r.unit_kerja }}</td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;">{{ r.mata_pelajaran }}</td>
+            <td style="padding:6px 8px;border:1px solid #e2e8f0;"><strong>{{ "%.0f"|format(r.score) }}</strong> ({{ r.correct_count }}/{{ r.total_questions }})</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="padding:10px;text-align:center;color:#64748b;">Belum ada peserta yang mengisi Pre-Test atau Post-Test.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Antrean &amp; Aktivitas Terbaru</h3>
     <pre>{{ jobs_summary }}</pre>
     <form method="post" action="/admin/logout"><button class="btn btn-warn" type="submit">Keluar Admin</button></form>
   </div>
@@ -1053,6 +1332,369 @@ def api_files_delete(mgmp_slug, filename):
     return jsonify({"message": "File dihapus"})
 
 
+TP_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tujuan Pembelajaran &amp; Indikator — IHT SMAN 1 Juwana</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
+  header { background:linear-gradient(135deg,#1e40af,#1d4ed8); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:0.85rem; }
+  .top-links a { color:#fff; text-decoration:underline; }
+  .wrap { max-width:760px; margin:16px auto; padding:0 12px 48px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .badge { display:inline-block; background:#dbeafe; color:#1e40af; font-weight:700; font-size:0.8rem; padding:4px 10px; border-radius:999px; margin-bottom:8px; }
+  h2 { margin:4px 0 8px; font-size:1.05rem; }
+  ul { margin:6px 0 0; padding-left:20px; }
+  li { margin-bottom:6px; line-height:1.45; }
+  .nav-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btn { background:#1a73e8; color:#fff; border-radius:8px; padding:10px 14px; font-size:0.9rem; font-weight:600; text-decoration:none; display:inline-block; }
+  .btn-sec { background:#eef2f6; color:#1e293b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tujuan Pembelajaran &amp; Indikator (IKTP)</h1>
+  <p>IHT Literasi Pembelajaran Digital: Penggunaan AI dalam Pembelajaran — SMA Negeri 1 Juwana</p>
+  <div class="top-links">
+    <a href="/">&larr; Studio Kuis</a>
+    <a href="/pretest">Pre-Test</a>
+    <a href="/modul">Modul Teori &amp; Praktik</a>
+    <a href="/posttest">Post-Test</a>
+    <a href="/files">Operasi File</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="card">
+    <span class="badge">Sesi 1 &bull; 08.00 – 09.00 WIB</span>
+    <h2>Pemanfaatan AI dalam Pembelajaran</h2>
+    <p><strong>Tujuan Pembelajaran (TP 1):</strong> Peserta mampu memahami konsep pemanfaatan AI generatif dan <em>agentic AI</em> secara etis dan efektif, serta menerapkannya untuk membantu tugas pembelajaran dan pengolahan file administrasi guru.</p>
+    <strong>Indikator Ketercapaian (IKTP 1):</strong>
+    <ul>
+      <li>Peserta mampu membedakan cara kerja <em>AI chat biasa</em> (sekadar menjawab teks) dengan <em>agentic AI</em> (mampu membuat halaman web serta mengolah file Excel/Word/PDF langsung di workspace).</li>
+      <li>Peserta mampu menyusun <em>prompt</em> yang jelas dan terstruktur (konteks mapel, jenjang/fase, tujuan, dan format hasil).</li>
+      <li>Peserta mampu menggunakan fitur <strong>Operasi File</strong> (upload file sumber, memberi perintah pengolahan, dan mengunduh hasil) serta menerapkan verifikasi akurasi &amp; privasi data siswa.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="badge">Sesi 2 &bull; 09.00 – 10.00 WIB</span>
+    <h2>Pembuatan Evaluasi Pembelajaran Menggunakan AI</h2>
+    <p><strong>Tujuan Pembelajaran (TP 2):</strong> Peserta mampu merancang dan menghasilkan perangkat evaluasi pembelajaran (soal HOTS, kisi-kisi, LKPD digital, dan kuis web interaktif) sesuai karakteristik mata pelajaran MGMP masing-masing menggunakan Antigravity Studio Guru.</p>
+    <strong>Indikator Ketercapaian (IKTP 2):</strong>
+    <ul>
+      <li>Peserta mampu memilih workspace MGMP dan menghasilkan media/evaluasi pembelajaran berbasis web (<code>.html</code>) dari HP atau laptop.</li>
+      <li>Peserta mampu melakukan iterasi/revisi <em>prompt</em> untuk menyempurnakan instrumen evaluasi (menambah pembahasan, timer, atau menyesuaikan tingkat kognitif HOTS).</li>
+      <li>Peserta mampu mengunduh hasil evaluasi baik dalam format <strong>HTML interaktif</strong> (untuk siswa) maupun <strong>Word (.docx)</strong> (untuk dokumentasi/cetak).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="badge">Sesi 3 &bull; 10.30 – 11.30 WIB</span>
+    <h2>Unjuk Kerja Peserta (Presentasi Hasil)</h2>
+    <p><strong>Tujuan Pembelajaran (TP 3):</strong> Peserta mampu mempresentasikan, menguji coba (<em>live try-out</em>), serta merefleksikan kelayakan produk evaluasi pembelajaran berbasis AI yang telah dibuat oleh kelompok MGMP.</p>
+    <strong>Indikator Ketercapaian (IKTP 3):</strong>
+    <ul>
+      <li>Peserta mampu menayangkan dan mendemonstrasikan kuis/evaluasi interaktif karya MGMP melalui tautan <em>preview</em> di HP/layar presentasi.</li>
+      <li>Peserta mampu memverifikasi ketepatan isi materi, kunci jawaban, dan tampilan evaluasi sebelum digunakan di kelas.</li>
+      <li>Peserta mampu memberikan umpan balik konstruktif terhadap karya MGMP lain dan merencanakan penerapannya di kelas.</li>
+    </ul>
+    <div class="nav-btns">
+      <a href="/pretest" class="btn">Mulai Pre-Test &rarr;</a>
+      <a href="/modul" class="btn btn-sec">Buka Modul Teori &amp; Praktik</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+MODUL_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul Teoretis &amp; Praktik — IHT SMAN 1 Juwana</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
+  header { background:linear-gradient(135deg,#0369a1,#0284c7); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:0.85rem; }
+  .top-links a { color:#fff; text-decoration:underline; }
+  .wrap { max-width:760px; margin:16px auto; padding:0 12px 48px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .tag { display:inline-block; background:#e0f2fe; color:#0369a1; font-weight:700; font-size:0.78rem; padding:4px 10px; border-radius:999px; margin-bottom:6px; }
+  h2 { margin:4px 0 8px; font-size:1.05rem; }
+  h3 { margin:12px 0 6px; font-size:0.95rem; color:#0f172a; }
+  ol, ul { margin:6px 0; padding-left:20px; }
+  li { margin-bottom:6px; line-height:1.5; }
+  .prompt-box { background:#f8fafc; border-left:4px solid #0284c7; padding:10px 12px; border-radius:6px; font-size:0.88rem; margin:8px 0; }
+  .btn { background:#1a73e8; color:#fff; border-radius:8px; padding:10px 14px; font-size:0.9rem; font-weight:600; text-decoration:none; display:inline-block; margin-top:6px; }
+  .btn-ok { background:#0f9d58; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Modul Teoretis &amp; Praktik IHT</h1>
+  <p>Narasumber: Bapak Widio Pranoto, S.Pd., M.Si. — SMA Negeri 1 Juwana</p>
+  <div class="top-links">
+    <a href="/">&larr; Studio Kuis</a>
+    <a href="/tp">TP &amp; Indikator</a>
+    <a href="/pretest">Pre-Test</a>
+    <a href="/posttest">Post-Test</a>
+    <a href="/files">Operasi File</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="card">
+    <span class="tag">Rundown 08.00 – 09.00 WIB</span>
+    <h2>Bagian 1: Pemanfaatan AI dalam Pembelajaran (Teori &amp; Operasi File)</h2>
+    <h3>A. Konsep Teoretis</h3>
+    <ul>
+      <li><strong>AI Chat Biasa vs Agentic AI:</strong> AI chat biasa hanya menghasilkan teks di layar. <em>Agentic AI</em> (seperti Antigravity) dapat merencanakan langkah, menulis kode/skrip, membaca &amp; memodifikasi file Excel/Word/PDF, serta membuat aplikasi web utuh di dalam folder kerja (<em>workspace</em>).</li>
+      <li><strong>Formula Prompt Efektif (P-K-T-F):</strong> Sertakan <strong>Peran/Mapel</strong>, <strong>Konteks (Fase/Kelas/Materi)</strong>, <strong>Tugas Spesifik</strong>, dan <strong>Format Output</strong>.</li>
+      <li><strong>Etika &amp; Verifikasi:</strong> AI berperan sebagai asisten. Guru tetap wajib memeriksa kebenaran konsep, kunci jawaban, serta tidak mengunggah data sensitif yang melanggar privasi siswa.</li>
+    </ul>
+    <h3>B. Praktik Operasi File dari HP</h3>
+    <ol>
+      <li>Buka menu <a href="/files">Operasi File (/files)</a> dan pilih Kelompok MGMP Anda.</li>
+      <li>Unggah file Excel nilai atau file PDF materi dari penyimpanan HP.</li>
+      <li>Klik salah satu template perintah (misal <em>Gabung Nilai Excel</em> atau <em>Buat Soal Word dari PDF</em>) atau tulis perintah sendiri, lalu tekan <strong>Proses File dengan Antigravity</strong>.</li>
+      <li>Setelah selesai, unduh file hasilnya (<code>.xlsx</code> / <code>.docx</code>) langsung ke HP.</li>
+    </ol>
+    <a href="/files" class="btn">Coba Halaman Operasi File &rarr;</a>
+  </div>
+
+  <div class="card">
+    <span class="tag">Rundown 09.00 – 10.00 WIB</span>
+    <h2>Bagian 2: Pembuatan Evaluasi Pembelajaran Menggunakan AI</h2>
+    <h3>A. Konsep Teoretis</h3>
+    <ul>
+      <li><strong>Evaluasi Berbasis HOTS:</strong> Soal tidak sekadar hafalan (C1–C2), melainkan analisis, evaluasi, atau pemecahan masalah kontekstual (C4–C6) disertai kisi-kisi dan pembahasan.</li>
+      <li><strong>Iterasi Bertahap:</strong> Jika hasil pertama belum sempurna, guru tidak perlu mengulang dari nol—cukup kirimkan perintah revisi di workspace yang sama.</li>
+    </ul>
+    <h3>B. Praktik Membuat Kuis Interaktif &amp; Dokumen Word</h3>
+    <ol>
+      <li>Buka <a href="/">Halaman Utama (Studio Kuis &amp; Media Ajar)</a>.</li>
+      <li>Pilih Kelompok MGMP (atau ketik nama mapel/guru).</li>
+      <li>Gunakan template <strong>Kuis Interaktif</strong> atau tulis prompt seperti contoh berikut:</li>
+    </ol>
+    <div class="prompt-box">
+      "Buatkan web kuis interaktif pilihan ganda 5 soal HOTS untuk mata pelajaran [Mapel] Kelas [X/XI/XII] materi [Topik], lengkap dengan kolom nama siswa, timer 10 menit, skor otomatis, dan pembahasan setiap jawaban."
+    </div>
+    <ol start="4">
+      <li>Klik <strong>Kirim ke Antigravity</strong> dan tunggu 20–60 detik.</li>
+      <li>Klik <strong>Buka Hasil di HP Sekarang</strong> untuk menguji kuisnya, lalu gunakan <strong>Download HTML</strong> (untuk dibagikan ke siswa) atau <strong>Download Word (.docx)</strong> (untuk arsip/cetak).</li>
+    </ol>
+    <a href="/" class="btn btn-ok">Buka Studio Kuis Sekarang &rarr;</a>
+  </div>
+
+  <div class="card">
+    <span class="tag">Rundown 10.30 – 11.30 WIB</span>
+    <h2>Bagian 3: Unjuk Kerja Peserta &amp; Live Try-Out</h2>
+    <ul>
+      <li><strong>Presentasi MGMP:</strong> Setiap perwakilan MGMP membuka tautan <em>preview</em> hasil karya kuis/LKPD/media ajarnya.</li>
+      <li><strong>Uji Coba &amp; Verifikasi:</strong> Peserta lain mencoba mengerjakan kuis secara langsung dari HP dan mengecek ketepatan konsep, keterbacaan di layar HP, serta kunci jawabannya.</li>
+      <li><strong>Refleksi &amp; Post-Test:</strong> Setelah sesi unjuk kerja selesai, seluruh peserta mengerjakan <strong>Post-Test</strong> untuk mengukur peningkatan pemahaman.</li>
+    </ul>
+    <a href="/posttest" class="btn">Lanjut ke Post-Test &rarr;</a>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+TEST_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} — IHT SMAN 1 Juwana</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
+  header { background:linear-gradient(135deg, {{ header_grad }}); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:0.85rem; }
+  .top-links a { color:#fff; text-decoration:underline; }
+  .wrap { max-width:760px; margin:16px auto; padding:0 12px 48px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px; }
+  label.fld { display:block; font-weight:600; margin:10px 0 4px; font-size:0.92rem; }
+  input[type=text], select { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.98rem; box-sizing:border-box; background:#fff; }
+  .q-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:12px; }
+  .q-title { font-weight:600; margin-bottom:10px; line-height:1.45; }
+  .opt { display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; cursor:pointer; font-size:0.92rem; }
+  .opt:hover { background:#f8fafc; }
+  .btn { background:#1a73e8; color:#fff; border:none; border-radius:8px; padding:12px 18px; font-size:1rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+  .score-box { background:#ecfdf5; border:1px solid #6ee7b7; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .rev-ok { border-left:4px solid #10b981; }
+  .rev-no { border-left:4px solid #ef4444; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ title }}</h1>
+  <p>IHT Literasi Pembelajaran Digital — SMA Negeri 1 Juwana</p>
+  <div class="top-links">
+    <a href="/">&larr; Studio Kuis</a>
+    <a href="/tp">TP &amp; Indikator</a>
+    <a href="/modul">Modul Teori &amp; Praktik</a>
+    <a href="/files">Operasi File</a>
+  </div>
+</header>
+<div class="wrap">
+{% if result %}
+  <div class="score-box">
+    <h2 style="margin:0 0 6px;color:#065f46;">Hasil {{ title }} Tersimpan</h2>
+    <p style="margin:4px 0;"><strong>Nama:</strong> {{ result.nama_lengkap }} &bull; <strong>NIP:</strong> {{ result.nip }}</p>
+    <p style="margin:4px 0;"><strong>Unit Kerja:</strong> {{ result.unit_kerja }} &bull; <strong>Mapel:</strong> {{ result.mata_pelajaran }}</p>
+    <p style="margin:8px 0 0;font-size:1.15rem;"><strong>Skor Anda: {{ "%.0f"|format(result.score) }}</strong> ({{ result.correct_count }} benar dari {{ result.total_questions }} soal)</p>
+  </div>
+  {% for item in result.review %}
+  <div class="q-card {{ 'rev-ok' if item.is_correct else 'rev-no' }}">
+    <div class="q-title">{{ loop.index }}. {{ item.q }}</div>
+    <p style="margin:4px 0;font-size:0.9rem;">Jawaban Anda: <strong>{{ item.chosen_text }}</strong> {{ '✅' if item.is_correct else '❌' }}</p>
+    {% if not item.is_correct %}
+    <p style="margin:4px 0;font-size:0.9rem;color:#047857;">Kunci Jawaban: <strong>{{ item.correct_text }}</strong></p>
+    {% endif %}
+    <p style="margin:6px 0 0;font-size:0.86rem;color:#475569;"><em>Pembahasan: {{ item.exp }}</em></p>
+  </div>
+  {% endfor %}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/modul" class="btn">Lanjut ke Modul Teori &amp; Praktik</a>
+    <a href="/" class="btn" style="background:#0f9d58;">Buka Studio Kuis</a>
+  </div>
+{% else %}
+  <form method="post">
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:1.05rem;">Identitas Peserta</h2>
+      <label class="fld" for="unit_kerja">Unit Kerja *</label>
+      <input type="text" id="unit_kerja" name="unit_kerja" value="SMA Negeri 1 Juwana" required>
+
+      <label class="fld" for="nama_lengkap">Nama Lengkap (beserta gelar) *</label>
+      <input type="text" id="nama_lengkap" name="nama_lengkap" placeholder="Contoh: Budi Santoso, S.Pd." required>
+
+      <label class="fld" for="nip">NIP (bisa diisi, atau isi '-' jika non-ASN)</label>
+      <input type="text" id="nip" name="nip" placeholder="Contoh: 198501012010011001">
+
+      <label class="fld" for="mata_pelajaran">Mata Pelajaran *</label>
+      <select id="mata_pelajaran" name="mata_pelajaran">
+        {% for m in mgmps %}
+        <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
+        <option value="Lainnya">Lainnya (ketik di bawah)</option>
+      </select>
+      <input type="text" name="mata_pelajaran_custom" placeholder="Jika memilih Lainnya atau ingin spesifikasi mapel (opsional)" style="margin-top:6px;">
+    </div>
+
+    {% for q in questions %}
+    {% set q_idx = loop.index0 %}
+    <div class="q-card">
+      <div class="q-title">{{ loop.index }}. {{ q.q }}</div>
+      {% for opt in q.opts %}
+      <label class="opt">
+        <input type="radio" name="q{{ q_idx }}" value="{{ loop.index0 }}" required>
+        <span>{{ opt }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Kirim Jawaban {{ title }}</button>
+  </form>
+{% endif %}
+</div>
+</body>
+</html>
+"""
+
+
+@app.route("/tp")
+def tp_page():
+    return render_template_string(TP_HTML)
+
+
+@app.route("/modul")
+def modul_page():
+    return render_template_string(MODUL_HTML)
+
+
+def handle_test_page(test_type, title, header_grad, questions):
+    if request.method == "POST":
+        unit_kerja = (request.form.get("unit_kerja") or "SMA Negeri 1 Juwana").strip()
+        nama_lengkap = (request.form.get("nama_lengkap") or "").strip()
+        nip = (request.form.get("nip") or "-").strip() or "-"
+        mapel_sel = (request.form.get("mata_pelajaran") or "").strip()
+        mapel_custom = (request.form.get("mata_pelajaran_custom") or "").strip()
+        mata_pelajaran = mapel_custom or mapel_sel or "Umum"
+
+        answers = []
+        correct_count = 0
+        review = []
+        for idx, q in enumerate(questions):
+            raw = request.form.get(f"q{idx}", "-1")
+            chosen = int(raw) if raw.isdigit() else -1
+            answers.append(chosen)
+            is_correct = chosen == q["ans"]
+            if is_correct:
+                correct_count += 1
+            review.append({
+                "q": q["q"],
+                "chosen_text": q["opts"][chosen] if 0 <= chosen < len(q["opts"]) else "(Tidak dijawab)",
+                "correct_text": q["opts"][q["ans"]],
+                "is_correct": is_correct,
+                "exp": q["exp"],
+            })
+
+        total = len(questions)
+        score = round((correct_count / total) * 100, 1) if total else 0.0
+        save_test_submission(
+            test_type, unit_kerja, nama_lengkap, nip, mata_pelajaran,
+            score, correct_count, total, answers,
+        )
+        result = {
+            "unit_kerja": unit_kerja,
+            "nama_lengkap": nama_lengkap,
+            "nip": nip,
+            "mata_pelajaran": mata_pelajaran,
+            "score": score,
+            "correct_count": correct_count,
+            "total_questions": total,
+            "review": review,
+        }
+        return render_template_string(
+            TEST_HTML,
+            title=title,
+            header_grad=header_grad,
+            questions=questions,
+            mgmps=DEFAULT_MGMPS,
+            result=result,
+        )
+    return render_template_string(
+        TEST_HTML,
+        title=title,
+        header_grad=header_grad,
+        questions=questions,
+        mgmps=DEFAULT_MGMPS,
+        result=None,
+    )
+
+
+@app.route("/pretest", methods=["GET", "POST"])
+def pretest_page():
+    return handle_test_page("pretest", "Pre-Test Pelatihan AI", "#b45309, #d97706", PRETEST_QUESTIONS)
+
+
+@app.route("/posttest", methods=["GET", "POST"])
+def posttest_page():
+    return handle_test_page("posttest", "Post-Test Pelatihan AI", "#047857, #059669", POSTTEST_QUESTIONS)
+
+
 @app.route("/admin")
 def admin():
     authed = bool(session.get("admin_authed"))
@@ -1061,13 +1703,42 @@ def admin():
     summary = "\n".join(
         f"[{j['status']}] {j['mgmp']}: {j['prompt'][:60]}" for j in reversed(recent)
     ) or "(Belum ada aktivitas)"
+    test_rows = get_test_submissions() if authed else []
+    pre_scores = [r["score"] for r in test_rows if r["test_type"] == "pretest"]
+    post_scores = [r["score"] for r in test_rows if r["test_type"] == "posttest"]
+    stats = {
+        "pre_count": len(pre_scores),
+        "pre_avg": f"{(sum(pre_scores) / len(pre_scores)):.1f}" if pre_scores else "-",
+        "post_count": len(post_scores),
+        "post_avg": f"{(sum(post_scores) / len(post_scores)):.1f}" if post_scores else "-",
+    }
     return render_template_string(
         ADMIN_HTML,
         authed=authed,
         err=request.args.get("err", ""),
         auth_mode=st.get("auth_mode", "oauth"),
         jobs_summary=summary,
+        test_rows=test_rows,
+        stats=stats,
     )
+
+
+@app.route("/admin/export-tests.csv")
+def admin_export_tests():
+    if not session.get("admin_authed"):
+        return redirect("/admin")
+    rows = get_test_submissions()
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["ID", "Waktu", "Jenis Tes", "Unit Kerja", "Nama Lengkap", "NIP", "Mata Pelajaran", "Skor", "Benar", "Total Soal"])
+    for r in rows:
+        writer.writerow([
+            r["id"], r["created_at"], r["test_type"].upper(),
+            r["unit_kerja"], r["nama_lengkap"], r["nip"],
+            r["mata_pelajaran"], r["score"], r["correct_count"], r["total_questions"],
+        ])
+    out = io.BytesIO(buf.getvalue().encode("utf-8-sig"))
+    return send_file(out, as_attachment=True, download_name="rekap-pretest-posttest-iht.csv", mimetype="text/csv")
 
 
 @app.route("/admin/login", methods=["POST"])
