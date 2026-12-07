@@ -1781,11 +1781,20 @@ PERANGKAT_HTML = """<!DOCTYPE html>
       <option value="Inquiry Learning">Inquiry Learning</option>
     </select>
 
+    <label class="fld" for="sarpras">Sarana, Prasarana &amp; Media Digital</label>
+    <input type="text" id="sarpras" value="Proyektor/LCD, HP Android/Laptop, LKPD Digital, Kuis Interaktif">
+
     <label class="fld" for="materi">Materi Pokok</label>
     <input type="text" id="materi" placeholder="Contoh: Hukum Newton tentang Gerak / Teks Eksposisi / Statistika">
 
     <label class="fld" for="tp">Tujuan Pembelajaran</label>
     <textarea id="tp" placeholder="Contoh: Peserta didik mampu menganalisis konsep dan menerapkannya dalam pemecahan masalah kontekstual."></textarea>
+
+    <label class="fld" for="bermakna">Pemahaman Bermakna (Meaningful Concept)</label>
+    <input type="text" id="bermakna" placeholder="Contoh: Konsep ini membantu siswa memecahkan persoalan nyata di kehidupan sehari-hari.">
+
+    <label class="fld" for="pemantik">Pertanyaan Pemantik (Driving Questions)</label>
+    <input type="text" id="pemantik" placeholder="Contoh: Mengapa fenomena tersebut terjadi dan bagaimana kita mengukurnya secara ilmiah?">
 
     <label class="fld">Dimensi Profil Lulusan</label>
     <div class="dims" id="dimsBox">
@@ -1824,10 +1833,10 @@ PERANGKAT_HTML = """<!DOCTYPE html>
 let docType = "rpp";
 let kurikulum = "Kurikulum Merdeka";
 const TYPE_LABELS = {
-  rpp: "MODUL AJAR / RPP",
-  lkpd: "LEMBAR KERJA PESERTA DIDIK (LKPD)",
-  materi: "BAHAN BACAAN & MATERI AJAR",
-  asesmen: "RENCANA ASESMEN & RUBRIK PENILAIAN"
+  rpp: "RENCANA PEMBELAJARAN MENDALAM (MODUL AJAR / RPP)",
+  lkpd: "LEMBAR KERJA PESERTA DIDIK (LKPD) BERDIFERENSIASI",
+  materi: "BAHAN BACAAN & MATERI AJAR BERJENJANG",
+  asesmen: "RENCANA ASESMEN & RUBRIK PENILAIAN (PPA 2025)"
 };
 const SINTAKS = {
   "Problem Based Learning (PBL)": [
@@ -1888,8 +1897,11 @@ function getForm() {
     alokasi: document.getElementById("alokasi").value.trim() || "2 x 45 Menit",
     tanggal: document.getElementById("tanggal").value.trim() || "-",
     model: document.getElementById("model").value,
+    sarpras: document.getElementById("sarpras").value.trim() || "Proyektor/LCD, HP Android/Laptop, Bahan Bacaan Digital",
     materi: document.getElementById("materi").value.trim() || "Materi Pembelajaran",
     tp: document.getElementById("tp").value.trim() || "Peserta didik mampu memahami dan menerapkan konsep materi secara kritis dan kreatif.",
+    bermakna: document.getElementById("bermakna").value.trim() || "Penguasaan konsep materi membantu peserta didik bernalar kritis dan memecahkan masalah kontekstual.",
+    pemantik: document.getElementById("pemantik").value.trim() || "Bagaimana konsep materi ini bekerja dalam kehidupan nyata di sekitar kita?",
     dims: dims.length ? dims.join(", ") : "Penalaran Kritis, Kreativitas"
   };
 }
@@ -1897,14 +1909,17 @@ function getForm() {
 function headerTableHtml(d) {
   return `
     <h2 style="text-align:center;margin-top:0;">${TYPE_LABELS[docType]}</h2>
-    <p style="text-align:center;margin-top:0;"><strong>${d.sekolah}</strong> &bull; ${kurikulum}</p>
+    <p style="text-align:center;margin-top:0;"><strong>${d.sekolah}</strong> &bull; ${kurikulum} (Permendikdasmen No. 13/2025 &amp; PPA 2025)</p>
     <table>
       <tr><th>Mata Pelajaran</th><td>${d.mapel}</td><th>Kelas / Fase</th><td>${d.kelas} / Fase ${d.fase}</td></tr>
       <tr><th>Semester / Tahun</th><td>${d.semester} / ${d.tahun}</td><th>Alokasi Waktu</th><td>${d.alokasi}</td></tr>
       <tr><th>Materi Pokok</th><td>${d.materi}</td><th>Model Pembelajaran</th><td>${d.model}</td></tr>
-      <tr><th>Dimensi Profil Lulusan</th><td colspan="3">${d.dims}</td></tr>
+      <tr><th>Sarana &amp; Media Digital</th><td colspan="3">${d.sarpras}</td></tr>
+      <tr><th>8 Dimensi Profil Lulusan</th><td colspan="3">${d.dims}</td></tr>
     </table>
-    <p><strong>Tujuan Pembelajaran:</strong> ${d.tp}</p>
+    <p><strong>Tujuan Pembelajaran (TP):</strong> ${d.tp}</p>
+    <p><strong>Pemahaman Bermakna:</strong> ${d.bermakna}</p>
+    <p><strong>Pertanyaan Pemantik:</strong> ${d.pemantik}</p>
   `;
 }
 
@@ -1925,66 +1940,100 @@ function generateTemplate() {
   if (docType === "rpp") {
     const steps = SINTAKS[d.model] || SINTAKS["Problem Based Learning (PBL)"];
     body += `
-      <h3>A. Kegiatan Pendahuluan (15 Menit)</h3>
+      <h3>A. Prinsip Pembelajaran Mendalam (Deep Learning)</h3>
       <ul>
-        <li>Guru membuka pelajaran dengan salam, doa, dan mengecek kesiapan peserta didik.</li>
-        <li>Apersepsi: mengaitkan pengalaman sehari-hari siswa dengan materi <strong>${d.materi}</strong>.</li>
-        <li>Menyampaikan tujuan pembelajaran dan garis besar kegiatan ${d.model}.</li>
+        <li><strong>Berkesadaran (Mindful):</strong> Peserta didik menyadari tujuan belajar, mengatur strategi berpikirnya, dan merefleksikan pemahamannya secara mandiri.</li>
+        <li><strong>Bermakna (Meaningful):</strong> Materi <strong>${d.materi}</strong> dikaitkan langsung dengan persoalan otentik dan konteks nyata kehidupan peserta didik.</li>
+        <li><strong>Menggembirakan (Joyful):</strong> Suasana kelas inklusif, aman secara emosional, bebas dari rasa takut salah, berlandaskan semangat <em>Saling Memuliakan</em> &amp; <em>Sistem Among</em> (Asah, Asih, Asuh).</li>
       </ul>
-      <h3>B. Kegiatan Inti — Sintaks ${d.model}</h3>
-      <ol>${steps.map(s => `<li><strong>${s}:</strong> Peserta didik aktif mengeksplorasi, berdiskusi, dan menyelesaikan permasalahan terkait ${d.materi}.</li>`).join("")}</ol>
-      <h3>C. Kegiatan Penutup (15 Menit)</h3>
+      <h3>B. Langkah Kegiatan Pembelajaran (Siklus Memahami – Mengaplikasi – Merefleksi)</h3>
+      <p><strong>1. Pendahuluan &amp; Asesmen Diagnostik Awal (15 Menit)</strong></p>
       <ul>
-        <li>Peserta didik bersama guru menyimpulkan konsep utama ${d.materi}.</li>
-        <li>Refleksi pembelajaran dan penyampaian umpan balik/tindak lanjut.</li>
+        <li>Salam, doa, apersepsi kontekstual, dan penyampaian pertanyaan pemantik: <em>"${d.pemantik}"</em>.</li>
+        <li><strong>Asesmen Awal (Diagnostik):</strong> Tanya jawab singkat / kuis cepat untuk memetakan kesiapan belajar peserta didik.</li>
       </ul>
-      <h3>D. Asesmen</h3>
-      <p>Asesmen diagnostik (awal), asesmen formatif (observasi diskusi &amp; LKPD), dan asesmen sumatif (tes pemahaman konsep ${d.materi}).</p>
+      <p><strong>2. Kegiatan Inti — Integrasi ${d.model} &amp; Siklus Deep Learning</strong></p>
+      <ul>
+        <li><strong>Tahap Memahami:</strong> ${steps[0]} &amp; ${steps[1]}. Peserta didik mengeksplorasi konsep inti <strong>${d.materi}</strong> melalui bahan bacaan berjenjang.</li>
+        <li><strong>Tahap Mengaplikasi:</strong> ${steps[2]} &amp; ${steps[3]}. Peserta didik bekerja sama memecahkan masalah/kasus nyata dengan <em>scaffolding</em> sesuai tingkat kesiapan.</li>
+        <li><strong>Tahap Merefleksi:</strong> ${steps[4]}. Peserta didik mempresentasikan hasil karya, menerima umpan balik, dan meninjau kembali proses berpikirnya.</li>
+      </ul>
+      <p><strong>3. Penutup (15 Menit)</strong></p>
+      <ul>
+        <li>Penguatan konsep esensial ${d.materi}, refleksi singkat (<em>Exit Ticket</em>), dan tindak lanjut pertemuan berikutnya.</li>
+      </ul>
+      <h3>C. Rancangan Pembelajaran Berdiferensiasi (PPA Revisi 2025)</h3>
+      <table>
+        <tr><th style="width:22%;">Aspek Diferensiasi</th><th>Strategi Pelaksanaan di Kelas</th></tr>
+        <tr><td><strong>Diferensiasi Konten</strong></td><td>Menyediakan sumber belajar berjenjang (ringkasan visual/panduan dasar, artikel populer, hingga bacaan pengayaan) tentang ${d.materi}.</td></tr>
+        <tr><td><strong>Diferensiasi Proses</strong></td><td>Memberikan <em>scaffolding</em> intensif/tutor sebaya bagi kelompok yang butuh bimbingan, serta tantangan HOTS mandiri bagi kelompok mahir.</td></tr>
+        <tr><td><strong>Diferensiasi Produk</strong></td><td>Peserta didik bebas memilih bentuk karya sumatif (laporan tertulis, infografis digital, presentasi lisan, atau video singkat) dengan rubrik substansi yang setara.</td></tr>
+      </table>
+      <h3>D. Rencana Asesmen (Pemisahan Fungsi Formatif &amp; Sumatif)</h3>
+      <ul>
+        <li><strong>Asesmen Diagnostik (Awal):</strong> Pemetaan kesiapan belajar prasyarat materi ${d.materi}.</li>
+        <li><strong>Asesmen Formatif (Proses):</strong> Observasi diskusi, LKPD, dan umpan balik lisan untuk memandu <em>scaffolding</em> (<strong>tidak digabung ke nilai rapor</strong>).</li>
+        <li><strong>Asesmen Sumatif (Akhir Lingkup Materi):</strong> Tes tertulis/proyek/kinerja untuk mengonfirmasi ketercapaian TP/KKTP (<strong>menjadi dasar nilai rapor</strong>).</li>
+      </ul>
+      <h3>E. Refleksi Guru &amp; Peserta Didik</h3>
+      <ul>
+        <li><strong>Refleksi Guru:</strong> Bagian mana dari langkah KBM yang paling efektif dan apa strategi perbaikan untuk pertemuan berikutnya?</li>
+        <li><strong>Refleksi Murid:</strong> Konsep apa yang paling dipahami, bagian mana yang masih membingungkan, dan bagaimana suasana belajar hari ini?</li>
+      </ul>
+      <h3>F. Lampiran</h3>
+      <p>1) Lembar Aktivitas Murid (LKPD); 2) Bahan Bacaan Guru &amp; Murid; 3) Glosarium Istilah Kunci ${d.materi}; 4) Daftar Pustaka.</p>
     `;
   } else if (docType === "lkpd") {
     body += `
-      <h3>Identitas Siswa</h3>
+      <h3>Identitas Peserta Didik</h3>
       <p>Nama: ........................................ &nbsp;&nbsp; Kelompok: ................ &nbsp;&nbsp; Kelas: ${d.kelas}</p>
-      <h3>Petunjuk Pengerjaan</h3>
+      <h3>Petunjuk Belajar (Mindful &amp; Meaningful)</h3>
       <ol>
-        <li>Bacalah tujuan pembelajaran dan ringkasan materi <strong>${d.materi}</strong> dengan cermat.</li>
-        <li>Diskusikan setiap pertanyaan pemantik bersama kelompok Anda.</li>
-        <li>Tuliskan hasil analisis dan kesimpulan pada kolom yang tersedia.</li>
+        <li>Pahami tujuan pembelajaran dan pertanyaan pemantik: <em>"${d.pemantik}"</em></li>
+        <li>Kerjakan aktivitas secara berurutan mengikuti alur <strong>Memahami → Mengaplikasi → Merefleksi</strong>.</li>
       </ol>
-      <h3>Aktivitas &amp; Pertanyaan Pemantik</h3>
+      <h3>Aktivitas Bertahap</h3>
       <table>
-        <tr><th style="width:8%;">No</th><th>Tugas / Pertanyaan Analisis (${d.materi})</th><th style="width:40%;">Jawaban / Hasil Diskusi</th></tr>
-        <tr><td>1</td><td>Identifikasi konsep utama dan permasalahan nyata yang berkaitan dengan ${d.materi}.</td><td></td></tr>
-        <tr><td>2</td><td>Uraikan langkah penyelesaian atau pembuktian berdasarkan prinsip ${d.materi}.</td><td></td></tr>
-        <tr><td>3</td><td>Buatlah kesimpulan singkat beserta contoh penerapannya di kehidupan sehari-hari.</td><td></td></tr>
+        <tr><th style="width:18%;">Tahap</th><th>Tugas / Pertanyaan Analisis (${d.materi})</th><th style="width:38%;">Jawaban / Catatan Kelompok</th></tr>
+        <tr><td><strong>1. Memahami</strong></td><td>Identifikasi konsep kunci dan informasi penting dari bahan bacaan ${d.materi}.</td><td></td></tr>
+        <tr><td><strong>2. Mengaplikasi</strong></td><td>Analisis kasus nyata di sekitar kita dan selesaikan menggunakan prinsip ${d.materi}.</td><td></td></tr>
+        <tr><td><strong>3. Merefleksi</strong></td><td>Apa hal paling bermakna yang kalian pelajari hari ini dan bagian mana yang masih perlu diperdalam?</td><td></td></tr>
       </table>
+      <h3>Pilihan Produk Karya (Diferensiasi Produk)</h3>
+      <p>Pilih salah satu format penyajian hasil diskusi kelompok: [ ] Laporan Tertulis &nbsp; [ ] Infografis/Poster &nbsp; [ ] Presentasi Slide &nbsp; [ ] Video Singkat.</p>
     `;
   } else if (docType === "materi") {
     body += `
-      <h3>1. Pengantar Materi</h3>
-      <p>Materi <strong>${d.materi}</strong> pada mata pelajaran ${d.mapel} (Kelas ${d.kelas}) bertujuan membekali peserta didik agar mampu mencapai: <em>${d.tp}</em></p>
-      <h3>2. Konsep Kunci &amp; Peta Konsep</h3>
+      <h3>1. Konsep Inti &amp; Pemahaman Bermakna</h3>
+      <p><strong>${d.materi}</strong> (${d.mapel} Kelas ${d.kelas}) — ${d.bermakna}</p>
+      <h3>2. Bahan Bacaan Berjenjang (Diferensiasi Konten)</h3>
       <ul>
-        <li><strong>Definisi &amp; Ruang Lingkup:</strong> Pemahaman dasar mengenai ${d.materi}.</li>
-        <li><strong>Prinsip / Kaidah Utama:</strong> Hubungan antar-konsep yang mendasari pemecahan masalah ${d.materi}.</li>
-        <li><strong>Contoh Kontekstual:</strong> Penerapan ${d.materi} dalam situasi nyata di lingkungan sekitar.</li>
+        <li><strong>Tingkat Dasar (Penguatan Prasyarat):</strong> Pengenalan istilah dasar, definisi sederhana, dan contoh konkret ${d.materi} dalam kehidupan sehari-hari.</li>
+        <li><strong>Tingkat Reguler (Capaian Inti):</strong> Penjelasan mekanisme/kaidah utama ${d.materi}, hubungan sebab-akibat, dan contoh soal terapan.</li>
+        <li><strong>Tingkat Pengayaan (Tantangan HOTS):</strong> Analisis studi kasus kompleks lintas konsep dan penerapan ${d.materi} pada persoalan kontemporer.</li>
       </ul>
-      <h3>3. Rangkuman</h3>
-      <p>Penguasaan ${d.materi} melatih dimensi <em>${d.dims}</em> sehingga peserta didik siap menghadapi tantangan evaluasi HOTS.</p>
+      <h3>3. Glosarium Ringkas</h3>
+      <p>Memuat daftar istilah penting terkait ${d.materi} beserta definisi operasionalnya untuk membantu literasi siswa.</p>
     `;
   } else {
     body += `
-      <h3>A. Kisi-Kisi Asesmen</h3>
+      <h3>A. Prinsip &amp; Pemetaan Asesmen (PPA Revisi 2025)</h3>
+      <ul>
+        <li><strong>Asesmen Diagnostik (Awal):</strong> Mengecek kesiapan belajar sebelum masuk materi ${d.materi}.</li>
+        <li><strong>Asesmen Formatif (Proses):</strong> Umpan balik perbaikan belajar (<em>tidak dimasukkan ke perhitungan nilai rapor</em>).</li>
+        <li><strong>Asesmen Sumatif (Lingkup Materi):</strong> Mengukur ketercapaian TP/KKTP untuk pelaporan nilai rapor.</li>
+      </ul>
+      <h3>B. Kisi-Kisi Asesmen Sumatif</h3>
       <table>
-        <tr><th>No</th><th>Tujuan Pembelajaran</th><th>Materi</th><th>Level Kognitif</th><th>Bentuk Soal</th></tr>
-        <tr><td>1</td><td>${d.tp}</td><td>${d.materi}</td><td>C4 (Analisis)</td><td>Pilihan Ganda / Uraian</td></tr>
-        <tr><td>2</td><td>${d.tp}</td><td>${d.materi}</td><td>C5 (Evaluasi)</td><td>Studi Kasus</td></tr>
+        <tr><th>No</th><th>Tujuan Pembelajaran</th><th>Materi</th><th>Level Kognitif</th><th>Bentuk Instrumen</th></tr>
+        <tr><td>1</td><td>${d.tp}</td><td>${d.materi}</td><td>C4 (Analisis)</td><td>Pilihan Ganda Kompleks / Uraian</td></tr>
+        <tr><td>2</td><td>${d.tp}</td><td>${d.materi}</td><td>C5–C6 (Evaluasi/Kreasi)</td><td>Proyek / Karya Berdiferensiasi</td></tr>
       </table>
-      <h3>B. Rubrik Penilaian Kinerja / Sikap</h3>
+      <h3>C. Rubrik Penilaian Produk Berdiferensiasi &amp; KKTP</h3>
       <table>
-        <tr><th>Aspek</th><th>Skor 4 (Sangat Baik)</th><th>Skor 3 (Baik)</th><th>Skor 2 (Cukup)</th><th>Skor 1 (Perlu Bimbingan)</th></tr>
-        <tr><td>Ketepatan Konsep</td><td>Seluruh konsep tepat &amp; mendalam</td><td>Sebagian besar tepat</td><td>Masih ada miskonsepsi ringan</td><td>Belum memahami konsep</td></tr>
-        <tr><td>Penalaran &amp; Komunikasi</td><td>Argumen logis, runtut, dan jelas</td><td>Argumen cukup logis</td><td>Argumen kurang lengkap</td><td>Belum mampu menjelaskan</td></tr>
+        <tr><th>Aspek</th><th>Perlu Bimbingan (0–60)</th><th>Cukup (61–74)</th><th>Baik / Tuntas (75–87)</th><th>Sangat Baik (88–100)</th></tr>
+        <tr><td>Ketepatan Konsep ${d.materi}</td><td>Belum menguasai konsep inti</td><td>Menguasai sebagian konsep dasar</td><td>Konsep tepat dan lengkap</td><td>Konsep tepat, mendalam, dan kritis</td></tr>
+        <tr><td>Aplikasi &amp; Komunikasi</td><td>Belum mampu mengaitkan ke konteks nyata</td><td>Mampu memberi contoh sederhana</td><td>Solusi kontekstual &amp; runtut</td><td>Solusi inovatif, logis, dan komunikatif</td></tr>
       </table>
     `;
   }
@@ -2001,18 +2050,21 @@ async function generateWithAI() {
   btn.disabled = true;
   msg.style.display = "block";
   msg.textContent = "Mengirim permintaan ke Antigravity AI...";
-  const prompt = `Buatkan dokumen ${TYPE_LABELS[docType]} yang lengkap, mendalam, dan siap pakai untuk:
+  const prompt = `Buatkan dokumen ${TYPE_LABELS[docType]} yang lengkap, mendalam, dan sesuai Permendikdasmen No. 13 Tahun 2025 serta Panduan Pembelajaran dan Asesmen (PPA) Edisi Revisi 2025 untuk:
 - Kurikulum: ${kurikulum}
 - Sekolah: ${d.sekolah} (${d.kota})
 - Kepala Sekolah: ${d.kepsek} (NIP: ${d.nipKepsek})
 - Guru: ${d.guru} (NIP: ${d.nipGuru})
 - Mata Pelajaran: ${d.mapel}, Kelas ${d.kelas} (Fase ${d.fase}), Semester ${d.semester} ${d.tahun}
 - Alokasi Waktu: ${d.alokasi}, Tanggal: ${d.tanggal}
+- Sarana, Prasarana & Media Digital: ${d.sarpras}
 - Model Pembelajaran: ${d.model}
 - Materi Pokok: ${d.materi}
 - Tujuan Pembelajaran: ${d.tp}
-- Dimensi Profil Lulusan: ${d.dims}
-Lengkapi dengan konten materi/soal/rubrik nyata yang sesuai mapel dan materi pokok tersebut, serta tabel tanda tangan di bagian akhir.`;
+- Pemahaman Bermakna: ${d.bermakna}
+- Pertanyaan Pemantik: ${d.pemantik}
+- Dimensi Profil Lulusan (dari 8 Dimensi): ${d.dims}
+Wajib mencakup: 3 prinsip Pembelajaran Mendalam (Berkesadaran/Mindful, Bermakna/Meaningful, Menggembirakan/Joyful), siklus pengalaman belajar (Memahami, Mengaplikasi, Merefleksi), Pembelajaran Berdiferensiasi (Konten, Proses, Produk), pemisahan Asesmen Diagnostik, Formatif (tidak masuk rapor), dan Sumatif, Refleksi Guru & Murid, serta tabel tanda tangan di bagian akhir.`;
   try {
     const r = await fetch("/api/run", {
       method: "POST",
