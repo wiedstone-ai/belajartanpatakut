@@ -459,7 +459,7 @@ def worker_loop():
 
         if mode == "files":
             system_hint = (
-                "[Instruksi Sistem untuk Operasi File Guru SMAN 1 Juwana]: "
+                "[Instruksi Sistem untuk Operasi File Guru]: "
                 "Anda bekerja di folder kerja yang berisi file-file yang diunggah guru. "
                 "Periksa file yang tersedia di folder ini, lalu jalankan operasi yang diminta guru "
                 "(boleh membuat dan menjalankan skrip Python dengan openpyxl, python-docx, pypdf, dll.). "
@@ -468,7 +468,7 @@ def worker_loop():
             exec_flags = ["--mode", "auto", "--dangerously-skip-permissions"]
         elif mode == "perangkat":
             system_hint = (
-                "[Instruksi Sistem untuk Perangkat Ajar SMAN 1 Juwana]: "
+                "[Instruksi Sistem untuk Perangkat Ajar Guru]: "
                 "Susun perangkat ajar formal Bahasa Indonesia sesuai data dan jenis dokumen yang diminta guru. "
                 "Simpan hasilnya dalam satu file bernama perangkat.html di folder kerja ini dengan tampilan dokumen A4 putih yang rapi "
                 "(gunakan heading h1-h3, paragraf, daftar bullet/nomor, tabel HTML rapi, dan blok tanda tangan Kepala Sekolah & Guru). "
@@ -477,7 +477,7 @@ def worker_loop():
             exec_flags = ["--mode", "accept-edits"]
         else:
             system_hint = (
-                "[Instruksi Sistem untuk Studio Guru SMAN 1 Juwana]: "
+                "[Instruksi Sistem untuk Studio Guru]: "
                 "Buat atau perbarui aplikasi/media/kuis web interaktif yang diminta guru langsung di folder kerja ini. "
                 "Pastikan file utama bernama index.html (satu file HTML lengkap dengan CSS & JS di dalamnya) "
                 "yang rapi, menarik, dan responsif untuk layar HP Android. "
@@ -605,7 +605,7 @@ INDEX_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Antigravity Studio Guru — SMAN 1 Juwana</title>
+<title>Antigravity Studio Guru — Pelatihan Literasi AI</title>
 <style>
   :root { --bg:#f4f7fb; --card:#ffffff; --primary:#1a73e8; --primary-d:#1557b0; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; --err:#d93025; }
   * { box-sizing: border-box; }
@@ -634,7 +634,7 @@ INDEX_HTML = """<!DOCTYPE html>
 <body>
 <header>
   <h1>Antigravity Studio Guru</h1>
-  <p>IHT Literasi AI — SMA Negeri 1 Juwana</p>
+  <p>Pelatihan Literasi Pembelajaran Digital &amp; Pemanfaatan AI</p>
   <div class="top-links">
     <span>Buat kuis &amp; media ajar web langsung dari HP</span>
     <a href="/admin">Admin / Ganti Akun</a>
@@ -642,7 +642,7 @@ INDEX_HTML = """<!DOCTYPE html>
 </header>
 <div class="wrap">
   <div class="card" style="background:#f8fafc;padding:12px;">
-    <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Menu Pelatihan IHT — SMAN 1 Juwana</div>
+    <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Menu Pelatihan Literasi AI</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="/" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">Beranda (TP &amp; Indikator)</a>
       <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">Pre-Test</a>
@@ -1349,7 +1349,7 @@ TP_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tujuan Pembelajaran &amp; Indikator — IHT SMAN 1 Juwana</title>
+<title>Tujuan Pembelajaran &amp; Indikator — Pelatihan AI</title>
 <style>
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
   header { background:linear-gradient(135deg,#1e40af,#1d4ed8); color:#fff; padding:16px; }
@@ -1371,7 +1371,7 @@ TP_HTML = """<!DOCTYPE html>
 <body>
 <header>
   <h1>Tujuan Pembelajaran &amp; Indikator (IKTP)</h1>
-  <p>IHT Literasi Pembelajaran Digital: Penggunaan AI dalam Pembelajaran — SMA Negeri 1 Juwana</p>
+  <p>Pelatihan Literasi Pembelajaran Digital: Penggunaan AI dalam Pembelajaran</p>
   <div class="top-links">
     <a href="/pretest">Pre-Test</a>
     <a href="/modul">Modul Teori &amp; Praktik</a>
@@ -1444,7 +1444,7 @@ MODUL_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modul Teoretis &amp; Praktik — IHT SMAN 1 Juwana</title>
+<title>Modul Teoretis &amp; Praktik — Pelatihan AI</title>
 <style>
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
   header { background:linear-gradient(135deg,#0369a1,#0284c7); color:#fff; padding:16px; }
@@ -1466,8 +1466,8 @@ MODUL_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Modul Teoretis &amp; Praktik IHT</h1>
-  <p>Narasumber: Bapak Widio Pranoto, S.Pd., M.Si. — SMA Negeri 1 Juwana</p>
+  <h1>Modul Teoretis &amp; Praktik</h1>
+  <p>Panduan Konseptual &amp; Praktik Penggunaan AI dalam Pembelajaran</p>
   <div class="top-links">
     <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
     <a href="/pretest">Pre-Test</a>
@@ -1477,6 +1477,16 @@ MODUL_HTML = """<!DOCTYPE html>
   </div>
 </header>
 <div class="wrap">
+  <div class="card" style="background:#f0f9ff;border-color:#bae6fd;">
+    <span class="tag">Slide Materi Presentasi</span>
+    <h2>Slide Presentasi: Agentic AI, Permendikdasmen 13/2025 &amp; PPA 2025</h2>
+    <p style="margin:6px 0 10px;font-size:0.92rem;">Akses atau unduh materi presentasi lengkap dalam format PowerPoint (<code>.pptx</code>) atau PDF untuk dipelajari kembali.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="https://docs.google.com/presentation/d/1qgvHKT1Vd70b3S8U0nqq6LBX0NgRh0LgXwnY2roYrFA/edit" target="_blank" class="btn">Buka Google Slides</a>
+      <a href="https://docs.google.com/presentation/d/1qgvHKT1Vd70b3S8U0nqq6LBX0NgRh0LgXwnY2roYrFA/export/pptx" class="btn btn-ok">Download PPTX</a>
+      <a href="https://docs.google.com/presentation/d/1qgvHKT1Vd70b3S8U0nqq6LBX0NgRh0LgXwnY2roYrFA/export/pdf" class="btn" style="background:#0f172a;">Download PDF</a>
+    </div>
+  </div>
   <div class="card">
     <span class="tag">Rundown 08.00 – 09.00 WIB</span>
     <h2>Bagian 1: Pemanfaatan AI dalam Pembelajaran (Teori &amp; Operasi File)</h2>
@@ -1540,7 +1550,7 @@ TEST_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ title }} — IHT SMAN 1 Juwana</title>
+<title>{{ title }} — Pelatihan AI</title>
 <style>
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
   header { background:linear-gradient(135deg, {{ header_grad }}); color:#fff; padding:16px; }
@@ -1565,7 +1575,7 @@ TEST_HTML = """<!DOCTYPE html>
 <body>
 <header>
   <h1>{{ title }}</h1>
-  <p>IHT Literasi Pembelajaran Digital — SMA Negeri 1 Juwana</p>
+  <p>Pelatihan Literasi Pembelajaran Digital — Penggunaan AI</p>
   <div class="top-links">
     <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
     <a href="/modul">Modul Teori &amp; Praktik</a>
@@ -1600,7 +1610,7 @@ TEST_HTML = """<!DOCTYPE html>
     <div class="card">
       <h2 style="margin:0 0 6px;font-size:1.05rem;">Identitas Peserta</h2>
       <label class="fld" for="unit_kerja">Unit Kerja *</label>
-      <input type="text" id="unit_kerja" name="unit_kerja" value="SMA Negeri 1 Juwana" required>
+      <input type="text" id="unit_kerja" name="unit_kerja" placeholder="Contoh: SMA Negeri 1 ..." required>
 
       <label class="fld" for="nama_lengkap">Nama Lengkap (beserta gelar) *</label>
       <input type="text" id="nama_lengkap" name="nama_lengkap" placeholder="Contoh: Budi Santoso, S.Pd." required>
@@ -1645,7 +1655,7 @@ PERANGKAT_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Generator Perangkat Ajar — IHT SMAN 1 Juwana</title>
+<title>Generator Perangkat Ajar — Pelatihan AI</title>
 <style>
   :root { --bg:#f4f7fb; --card:#ffffff; --primary:#6d28d9; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; }
   * { box-sizing: border-box; }
@@ -1720,15 +1730,15 @@ PERANGKAT_HTML = """<!DOCTYPE html>
     <div class="grid2">
       <div>
         <label class="fld" for="sekolah">Nama Sekolah</label>
-        <input type="text" id="sekolah" value="SMA Negeri 1 Juwana">
+        <input type="text" id="sekolah" placeholder="Nama sekolah Anda">
       </div>
       <div>
         <label class="fld" for="kota">Kota / Kabupaten</label>
-        <input type="text" id="kota" value="Pati">
+        <input type="text" id="kota" placeholder="Nama kota / kabupaten">
       </div>
       <div>
         <label class="fld" for="kepsek">Nama Kepala Sekolah</label>
-        <input type="text" id="kepsek" value="Rumaji, S.Pd., M.Si.">
+        <input type="text" id="kepsek" placeholder="Nama lengkap &amp; gelar">
       </div>
       <div>
         <label class="fld" for="nipKepsek">NIP Kepala Sekolah</label>
@@ -1883,8 +1893,8 @@ function toggleDim(btn) { btn.classList.toggle("active"); }
 function getForm() {
   const dims = Array.from(document.querySelectorAll(".dim-chip.active")).map(b => b.textContent.trim());
   return {
-    sekolah: document.getElementById("sekolah").value.trim() || "SMA Negeri 1 Juwana",
-    kota: document.getElementById("kota").value.trim() || "Pati",
+    sekolah: document.getElementById("sekolah").value.trim() || "Satuan Pendidikan",
+    kota: document.getElementById("kota").value.trim() || "Indonesia",
     kepsek: document.getElementById("kepsek").value.trim() || "-",
     nipKepsek: document.getElementById("nipKepsek").value.trim() || "-",
     guru: document.getElementById("guru").value.trim() || "Guru Mata Pelajaran",
@@ -2165,7 +2175,7 @@ def modul_page():
 
 def handle_test_page(test_type, title, header_grad, questions):
     if request.method == "POST":
-        unit_kerja = (request.form.get("unit_kerja") or "SMA Negeri 1 Juwana").strip()
+        unit_kerja = (request.form.get("unit_kerja") or "-").strip()
         nama_lengkap = (request.form.get("nama_lengkap") or "").strip()
         nip = (request.form.get("nip") or "-").strip() or "-"
         mapel_sel = (request.form.get("mata_pelajaran") or "").strip()
