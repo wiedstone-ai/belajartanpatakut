@@ -202,7 +202,7 @@ def strip_ansi(text: str) -> str:
     return text
 
 
-def set_winsize(fd, rows=40, cols=500):
+def set_winsize(fd, rows=40, cols=4096):
     winsize = struct.pack("HHHH", rows, cols, 0, 0)
     fcntl.ioctl(fd, termios.TIOCSWINSZ, winsize)
 
@@ -661,9 +661,12 @@ def admin_oauth_start():
         if pid == 0:
             os.environ["HOME"] = str(HOME_DIR)
             os.environ["TERM"] = "xterm-256color"
+            os.environ["COLUMNS"] = "4096"
+            os.environ["LINES"] = "40"
             os.environ["SSH_CONNECTION"] = "127.0.0.1 1234 127.0.0.1 22"
+            set_winsize(1, rows=40, cols=4096)
             os.execv(AGY_BIN, ["agy"])
-        set_winsize(fd, rows=40, cols=500)
+        set_winsize(fd, rows=40, cols=4096)
         oauth_session["active"] = True
         oauth_session["pid"] = pid
         oauth_session["fd"] = fd
@@ -678,8 +681,21 @@ def admin_oauth_start():
             os.write(fd, b"\r")
             out += read_pty_for(fd, 3.5)
 
-        m = re.search(r"https://accounts\.google\.com/o/oauth2/auth\S+", out)
-        url = m.group(0) if m else ""
+        normalized_out = out.replace("\r\n", "\n").replace("\r", "\n")
+        m = re.search(r"https://accounts\.google\.com/o/oauth2/auth\S+", normalized_out)
+        url = ""
+        if m:
+            url = m.group(0)
+            # If the terminal still wrapped the URL across lines, join URL-only continuation lines.
+            tail_lines = normalized_out[m.end():].splitlines()
+            for line in tail_lines:
+                stripped = line.strip()
+                if not stripped:
+                    break
+                if re.fullmatch(r"[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+", stripped):
+                    url += stripped
+                else:
+                    break
         oauth_session["url"] = url
         oauth_session["log"] = out[-1500:]
         return jsonify({"url": url, "log": oauth_session["log"]})
