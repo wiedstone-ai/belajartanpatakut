@@ -296,6 +296,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <div class="row" style="margin-top:8px;">
       <input type="text" id="customMgmp" placeholder="Atau ketik nama mapel/guru sendiri (opsional)" style="flex:1;">
       <a id="previewLinkTop" href="#" target="_blank" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;">Buka Preview</a>
+      <a id="downloadLinkTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;">Download HTML</a>
     </div>
   </div>
 
@@ -320,6 +321,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <div id="statusBox" class="status-box">Menunggu...</div>
     <div class="row" id="previewActions" style="display:none;">
       <a id="previewBtn" href="#" target="_blank" class="btn btn-ok">Buka Hasil di HP Sekarang</a>
+      <a id="downloadBtn" href="#" class="btn btn-sec">Download HTML</a>
     </div>
   </div>
 </div>
@@ -343,7 +345,9 @@ function slugify(s) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "umum";
 }
 function updateTopPreview() {
-  document.getElementById("previewLinkTop").href = "/preview/" + slugify(currentMgmp()) + "/";
+  const slug = slugify(currentMgmp());
+  document.getElementById("previewLinkTop").href = "/preview/" + slug + "/";
+  document.getElementById("downloadLinkTop").href = "/download/" + slug + "/";
 }
 document.getElementById("mgmp").addEventListener("change", updateTopPreview);
 document.getElementById("customMgmp").addEventListener("input", updateTopPreview);
@@ -392,8 +396,9 @@ function pollJob(jobId, slug) {
       } else if (j.status === "done") {
         clearInterval(pollTimer);
         document.getElementById("statusBox").textContent = j.response;
-        const url = "/preview/" + slug + "/?t=" + Date.now();
-        document.getElementById("previewBtn").href = url;
+        const ts = Date.now();
+        document.getElementById("previewBtn").href = "/preview/" + slug + "/?t=" + ts;
+        document.getElementById("downloadBtn").href = "/download/" + slug + "/?t=" + ts;
         document.getElementById("previewActions").style.display = "flex";
         document.getElementById("sendBtn").disabled = false;
       } else if (j.status === "error") {
@@ -603,6 +608,27 @@ def preview_file(mgmp_slug, filename="index.html"):
         return redirect(url_for("preview_file", mgmp_slug=mgmp_slug, filename=htmls[0]))
     files = [p.name for p in ws_dir.iterdir()]
     return f"<h3>File di workspace {mgmp_slug}:</h3><pre>{chr(10).join(files) or '(kosong)'}</pre>"
+
+
+@app.route("/download/<mgmp_slug>/")
+def download_html(mgmp_slug):
+    slug = slugify(mgmp_slug)
+    ws_dir = WORKSPACES_DIR / slug
+    if not ws_dir.exists():
+        return "<h3>Belum ada hasil untuk MGMP ini. Silakan buat lewat halaman utama.</h3>", 404
+    if (ws_dir / "index.html").is_file():
+        target_name = "index.html"
+    else:
+        htmls = sorted([p.name for p in ws_dir.glob("*.html")])
+        if not htmls:
+            return "<h3>Belum ada file HTML untuk MGMP ini.</h3>", 404
+        target_name = htmls[0]
+    return send_from_directory(
+        ws_dir,
+        target_name,
+        as_attachment=True,
+        download_name=f"{slug}-{target_name}",
+    )
 
 
 @app.route("/admin")
