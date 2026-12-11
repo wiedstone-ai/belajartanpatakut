@@ -478,9 +478,10 @@ def worker_loop():
         else:
             system_hint = (
                 "[Instruksi Sistem untuk Studio Guru]: "
-                "Buat atau perbarui aplikasi/media/kuis web interaktif yang diminta guru langsung di folder kerja ini. "
-                "Pastikan file utama bernama index.html (satu file HTML lengkap dengan CSS & JS di dalamnya) "
+                "Buat atau perbarui aplikasi/media/kuis web HTML interaktif yang diminta guru langsung di folder kerja ini. "
+                "WAJIB simpan hasilnya dalam satu file bernama index.html (satu file HTML lengkap dengan CSS & JavaScript interaktif di dalamnya) "
                 "yang rapi, menarik, dan responsif untuk layar HP Android. "
+                "JANGAN membuat file Word (.docx), PDF, atau dokumen cetak di mode Studio ini—hasil harus berupa index.html interaktif. "
                 "Jangan menjalankan perintah shell sistem yang tidak perlu. "
                 "Setelah selesai, berikan ringkasan singkat dalam Bahasa Indonesia.\n\nPermintaan Guru:\n"
             )
@@ -836,7 +837,6 @@ INDEX_HTML = """<!DOCTYPE html>
     <div class="row" style="margin-top:8px;">
       <a id="previewLinkTop" href="#" target="_blank" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Buka Preview</a>
       <a id="downloadLinkTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Download HTML</a>
-      <a id="downloadWordTop" href="#" class="btn btn-sec" style="padding:10px 12px;font-size:0.85rem;text-decoration:none;">Download Word</a>
     </div>
   </div>
 
@@ -844,6 +844,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <label for="prompt">2. Tulis Perintah untuk Antigravity</label>
     <div class="chips">
       <button type="button" class="chip" onclick="useTpl('kuis')">Template: Kuis Interaktif</button>
+      <button type="button" class="chip" onclick="useTpl('listening')">Template: Kuis Listening (Audio + SVG)</button>
       <button type="button" class="chip" onclick="useTpl('lkpd')">Template: LKPD Digital</button>
       <button type="button" class="chip" onclick="useTpl('flashcard')">Template: Flashcard Materi</button>
       <button type="button" class="chip" onclick="useTpl('revisi')">Revisi: Tambah Pembahasan</button>
@@ -862,7 +863,6 @@ INDEX_HTML = """<!DOCTYPE html>
     <div class="row" id="previewActions" style="display:none;">
       <a id="previewBtn" href="#" target="_blank" class="btn btn-ok" style="text-decoration:none;">Buka Hasil di HP Sekarang</a>
       <a id="downloadBtn" href="#" class="btn btn-sec" style="text-decoration:none;">Download HTML</a>
-      <a id="downloadWordBtn" href="#" class="btn btn-sec" style="text-decoration:none;">Download Word (.docx)</a>
     </div>
   </div>
 </div>
@@ -875,6 +875,10 @@ const TPL = {
         "ringkasan materi, 3 pertanyaan pemantik dengan kotak jawaban siswa, dan tombol cetak/simpan.",
   flashcard: "Buatkan media belajar Flashcard interaktif (kartu bolak-balik saat diklik) berisi 8 konsep penting " +
              "tentang [ISI MATERI] dengan tampilan menarik dan tombol acak kartu.",
+  listening: "Buatkan web kuis interaktif pilihan ganda 15 soal listening Bahasa Inggris kelas X SMA (level A2) dalam 1 file index.html, " +
+             "lengkap dengan nama siswa, timer, skor otomatis, dan pembahasan tiap nomor. Terdiri dari 5 soal pictures (gunakan ilustrasi SVG inline yang jelas), " +
+             "5 soal short conversation, dan 5 soal short talk/monolog. Untuk audio tiap soal, jangan gunakan file mp3 eksternal, melainkan gunakan " +
+             "Web Speech API (speechSynthesis bahasa Inggris en-US) dengan tombol Play/Ulangi dan pengatur kecepatan.",
   revisi: "Perbaiki hasil sebelumnya: tambahkan pembahasan detail di setiap soal dan buat tombol ulangi kuis."
 };
 
@@ -889,7 +893,6 @@ function updateTopPreview() {
   const slug = slugify(currentMgmp());
   document.getElementById("previewLinkTop").href = "/preview/" + slug + "/";
   document.getElementById("downloadLinkTop").href = "/download/" + slug + "/";
-  document.getElementById("downloadWordTop").href = "/download-word/" + slug + "/";
 }
 document.getElementById("mgmp").addEventListener("change", updateTopPreview);
 document.getElementById("customMgmp").addEventListener("input", updateTopPreview);
@@ -941,7 +944,6 @@ function pollJob(jobId, slug) {
         const ts = Date.now();
         document.getElementById("previewBtn").href = "/preview/" + slug + "/?t=" + ts;
         document.getElementById("downloadBtn").href = "/download/" + slug + "/?t=" + ts;
-        document.getElementById("downloadWordBtn").href = "/download-word/" + slug + "/?t=" + ts;
         document.getElementById("previewActions").style.display = "flex";
         document.getElementById("sendBtn").disabled = false;
       } else if (j.status === "error") {
