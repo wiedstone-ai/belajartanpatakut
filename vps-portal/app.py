@@ -600,12 +600,197 @@ def close_oauth_proc():
     oauth_session["fd"] = None
 
 
+def render_nav(active=""):
+    items = [
+        ("home", "/", "Beranda"),
+        ("studio", "/studio", "Studio Kuis"),
+        ("files", "/files", "Operasi File"),
+        ("perangkat", "/perangkat", "Media Ajar"),
+        ("pelatihan", "/pelatihan", "Pelatihan"),
+        ("admin", "/admin", "Admin"),
+    ]
+    links = []
+    for key, href, label in items:
+        style = (
+            "background:#ffffff;color:#0f172a;font-weight:700;"
+            if key == active
+            else "background:rgba(255,255,255,0.16);color:#ffffff;font-weight:500;"
+        )
+        links.append(
+            f'<a href="{href}" style="{style}padding:6px 11px;border-radius:999px;text-decoration:none;font-size:0.82rem;white-space:nowrap;">{label}</a>'
+        )
+    return '<nav style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' + "".join(links) + "</nav>"
+
+
+def render_training_nav(active=""):
+    items = [
+        ("pelatihan", "/pelatihan", "Ringkasan Pelatihan"),
+        ("tp", "/tp", "TP &amp; Indikator"),
+        ("pretest", "/pretest", "Pre-Test"),
+        ("modul", "/modul", "Modul Teori &amp; Praktik"),
+        ("posttest", "/posttest", "Post-Test"),
+    ]
+    links = []
+    for key, href, label in items:
+        style = (
+            "background:#1e293b;color:#ffffff;font-weight:700;"
+            if key == active
+            else "background:#e2e8f0;color:#1e293b;font-weight:600;"
+        )
+        links.append(
+            f'<a href="{href}" style="{style}padding:7px 12px;border-radius:8px;text-decoration:none;font-size:0.84rem;">{label}</a>'
+        )
+    return (
+        '<div class="card" style="background:#f8fafc;padding:12px;">'
+        '<div style="font-weight:700;font-size:0.88rem;color:#334155;margin-bottom:8px;">Navigasi Halaman Pelatihan</div>'
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + "".join(links) + "</div></div>"
+    )
+
+
+@app.context_processor
+def inject_nav():
+    return {"nav_bar": render_nav, "training_nav": render_training_nav}
+
+
+HOME_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belajar Tanpa Takut — Studio Pembelajaran AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
+  header { background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; padding:18px 16px; }
+  header h1 { margin:0; font-size:1.3rem; }
+  header p { margin:4px 0 0; font-size:0.88rem; opacity:0.9; }
+  .wrap { max-width:860px; margin:20px auto; padding:0 14px 40px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+  .tile { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+  .tile h2 { margin:8px 0 6px; font-size:1.08rem; }
+  .tile p { margin:0 0 14px; font-size:0.88rem; color:#475569; line-height:1.45; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; }
+  .btn { display:inline-block; text-align:center; padding:10px 14px; border-radius:8px; color:#fff; text-decoration:none; font-weight:600; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Belajar Tanpa Takut</h1>
+  <p>Studio Pembelajaran Digital &amp; Produktivitas Guru Berbasis AI</p>
+  {{ nav_bar('home')|safe }}
+</header>
+<div class="wrap">
+  <div class="grid">
+    <div class="tile">
+      <div>
+        <span class="badge" style="background:#dbeafe;color:#1d4ed8;">Alat Guru 1</span>
+        <h2>Studio Kuis</h2>
+        <p>Buat kuis interaktif HTML, flashcard materi, dan simulasi pembelajaran siap buka di HP Android hanya dengan perintah bahasa Indonesia.</p>
+      </div>
+      <a href="/studio" class="btn" style="background:#1a73e8;">Buka Studio Kuis &rarr;</a>
+    </div>
+    <div class="tile">
+      <div>
+        <span class="badge" style="background:#ccfbf1;color:#0f766e;">Alat Guru 2</span>
+        <h2>Operasi File</h2>
+        <p>Unggah file Excel, Word, atau PDF dari HP lalu olah otomatis (rekap nilai, cocokkan data, format ulang dokumen) di server.</p>
+      </div>
+      <a href="/files" class="btn" style="background:#0f766e;">Buka Operasi File &rarr;</a>
+    </div>
+    <div class="tile">
+      <div>
+        <span class="badge" style="background:#ede9fe;color:#6d28d9;">Alat Guru 3</span>
+        <h2>Generator Media Ajar</h2>
+        <p>Susun Modul Ajar / RPP, LKPD, Materi Ajar, serta Asesmen &amp; Rubrik (selaras Permendikdasmen 13/2025 &amp; Deep Learning) + ekspor Word.</p>
+      </div>
+      <a href="/perangkat" class="btn" style="background:#6d28d9;">Buka Generator Media Ajar &rarr;</a>
+    </div>
+    <div class="tile">
+      <div>
+        <span class="badge" style="background:#fef3c7;color:#92400e;">Area Peserta</span>
+        <h2>Pelatihan Literasi AI</h2>
+        <p>Halaman khusus kegiatan pelatihan: Tujuan Pembelajaran (TP &amp; IKTP), Pre-Test, Modul Teori &amp; Praktik, serta Post-Test.</p>
+      </div>
+      <a href="/pelatihan" class="btn" style="background:#d97706;">Buka Halaman Pelatihan &rarr;</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+
+PELATIHAN_HTML = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelatihan Literasi AI — Belajar Tanpa Takut</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f4f7fb; color:#1e293b; }
+  header { background:linear-gradient(135deg,#b45309,#d97706); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
+  .wrap { max-width:820px; margin:16px auto; padding:0 12px 40px; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .step-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .step { border:1px solid #e2e8f0; border-radius:10px; padding:14px; background:#fff; }
+  .step h3 { margin:6px 0; font-size:1rem; }
+  .step p { margin:0 0 10px; font-size:0.86rem; color:#475569; }
+  .btn { display:inline-block; padding:9px 13px; border-radius:8px; color:#fff; text-decoration:none; font-weight:600; font-size:0.86rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pelatihan Literasi AI</h1>
+  <p>Alur Materi, Evaluasi, dan Praktik Peserta Pelatihan</p>
+  {{ nav_bar('pelatihan')|safe }}
+</header>
+<div class="wrap">
+  {{ training_nav('pelatihan')|safe }}
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:1.08rem;">Alur Kegiatan Pelatihan</h2>
+    <p style="margin:0 0 12px;font-size:0.9rem;color:#475569;">Ikuti tahapan berikut secara berurutan. Untuk sesi praktik, Anda dapat membuka halaman <strong>Studio Kuis</strong>, <strong>Operasi File</strong>, atau <strong>Generator Media Ajar</strong> dari menu utama di atas.</p>
+    <div class="step-grid">
+      <div class="step">
+        <span style="font-size:0.75rem;font-weight:700;color:#0369a1;">LANGKAH 1</span>
+        <h3>TP &amp; Indikator</h3>
+        <p>Pahami tujuan pembelajaran (TP) dan indikator ketercapaian (IKTP) pelatihan.</p>
+        <a href="/tp" class="btn" style="background:#0284c7;">Lihat TP &amp; IKTP</a>
+      </div>
+      <div class="step">
+        <span style="font-size:0.75rem;font-weight:700;color:#b45309;">LANGKAH 2</span>
+        <h3>Pre-Test</h3>
+        <p>Ukur pemahaman awal sebelum memulai sesi teori dan praktik.</p>
+        <a href="/pretest" class="btn" style="background:#d97706;">Kerjakan Pre-Test</a>
+      </div>
+      <div class="step">
+        <span style="font-size:0.75rem;font-weight:700;color:#1d4ed8;">LANGKAH 3</span>
+        <h3>Modul Teori &amp; Praktik</h3>
+        <p>Akses slide presentasi, panduan prompting, dan skenario praktik MGMP.</p>
+        <a href="/modul" class="btn" style="background:#1a73e8;">Buka Modul</a>
+      </div>
+      <div class="step">
+        <span style="font-size:0.75rem;font-weight:700;color:#047857;">LANGKAH 4</span>
+        <h3>Post-Test</h3>
+        <p>Evaluasi akhir setelah seluruh sesi praktik dan unjuk kerja selesai.</p>
+        <a href="/posttest" class="btn" style="background:#059669;">Kerjakan Post-Test</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+"""
+
+
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Antigravity Studio Guru — Pelatihan Literasi AI</title>
+<title>Studio Kuis — Belajar Tanpa Takut</title>
 <style>
   :root { --bg:#f4f7fb; --card:#ffffff; --primary:#1a73e8; --primary-d:#1557b0; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; --err:#d93025; }
   * { box-sizing: border-box; }
@@ -633,26 +818,11 @@ INDEX_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Antigravity Studio Guru</h1>
-  <p>Pelatihan Literasi Pembelajaran Digital &amp; Pemanfaatan AI</p>
-  <div class="top-links">
-    <span>Buat kuis &amp; media ajar web langsung dari HP</span>
-    <a href="/admin">Admin / Ganti Akun</a>
-  </div>
+  <h1>Studio Kuis</h1>
+  <p>Buat kuis interaktif &amp; media web pembelajaran langsung dari HP</p>
+  {{ nav_bar('studio')|safe }}
 </header>
 <div class="wrap">
-  <div class="card" style="background:#f8fafc;padding:12px;">
-    <div style="font-weight:600;font-size:0.9rem;margin-bottom:8px;">Menu Pelatihan Literasi AI</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <a href="/" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;">Beranda (TP &amp; Indikator)</a>
-      <a href="/pretest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#fef3c7;color:#92400e;">Pre-Test</a>
-      <a href="/modul" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#e0f2fe;color:#075985;">Modul Teori &amp; Praktik</a>
-      <a href="/studio" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#1a73e8;">Studio Kuis</a>
-      <a href="/files" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#0f766e;">Operasi File &rarr;</a>
-      <a href="/perangkat" class="btn" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#6d28d9;">Perangkat Ajar</a>
-      <a href="/posttest" class="btn btn-sec" style="padding:8px 12px;font-size:0.85rem;text-decoration:none;background:#dcfce7;color:#166534;">Post-Test</a>
-    </div>
-  </div>
   <div class="card">
     <label for="mgmp">1. Pilih Kelompok MGMP</label>
     <select id="mgmp">
@@ -1008,13 +1178,9 @@ FILES_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Operasi File Guru</h1>
-  <p>Olah Excel, Word, &amp; PDF dengan Antigravity langsung dari HP</p>
-  <div class="top-links">
-    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
-    <a href="/studio">Studio Kuis</a>
-    <a href="/admin">Admin / Ganti Akun</a>
-  </div>
+  <h1>Operasi File</h1>
+  <p>Olah Excel, Word, &amp; PDF dengan AI langsung dari HP</p>
+  {{ nav_bar('files')|safe }}
 </header>
 <div class="wrap">
   <div class="card">
@@ -1372,27 +1538,10 @@ TP_HTML = """<!DOCTYPE html>
 <header>
   <h1>Tujuan Pembelajaran &amp; Indikator (IKTP)</h1>
   <p>Pelatihan Literasi Pembelajaran Digital: Penggunaan AI dalam Pembelajaran</p>
-  <div class="top-links">
-    <a href="/pretest">Pre-Test</a>
-    <a href="/modul">Modul Teori &amp; Praktik</a>
-    <a href="/studio">Studio Kuis</a>
-    <a href="/files">Operasi File</a>
-    <a href="/posttest">Post-Test</a>
-    <a href="/admin">Admin</a>
-  </div>
+  {{ nav_bar('pelatihan')|safe }}
 </header>
 <div class="wrap">
-  <div class="card" style="background:#f8fafc;">
-    <h2 style="margin:0 0 10px;">Menu Utama Pelatihan IHT</h2>
-    <div class="nav-btns" style="margin-top:0;">
-      <a href="/pretest" class="btn" style="background:#d97706;">1. Pre-Test</a>
-      <a href="/modul" class="btn" style="background:#0284c7;">2. Modul Teori &amp; Praktik</a>
-      <a href="/studio" class="btn" style="background:#1a73e8;">3. Studio Kuis &amp; Media Ajar</a>
-      <a href="/files" class="btn" style="background:#0f766e;">4. Operasi File (Excel/Word/PDF)</a>
-      <a href="/perangkat" class="btn" style="background:#6d28d9;">5. Generator Perangkat Ajar</a>
-      <a href="/posttest" class="btn" style="background:#059669;">6. Post-Test</a>
-    </div>
-  </div>
+  {{ training_nav('tp')|safe }}
   <div class="card">
     <span class="badge">Sesi 1 &bull; 08.00 – 09.00 WIB</span>
     <h2>Pemanfaatan AI dalam Pembelajaran</h2>
@@ -1468,15 +1617,10 @@ MODUL_HTML = """<!DOCTYPE html>
 <header>
   <h1>Modul Teoretis &amp; Praktik</h1>
   <p>Panduan Konseptual &amp; Praktik Penggunaan AI dalam Pembelajaran</p>
-  <div class="top-links">
-    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
-    <a href="/pretest">Pre-Test</a>
-    <a href="/studio">Studio Kuis</a>
-    <a href="/files">Operasi File</a>
-    <a href="/posttest">Post-Test</a>
-  </div>
+  {{ nav_bar('pelatihan')|safe }}
 </header>
 <div class="wrap">
+  {{ training_nav('modul')|safe }}
   <div class="card" style="background:#f0f9ff;border-color:#bae6fd;">
     <span class="tag">Slide Materi Presentasi</span>
     <h2>Slide Presentasi: Agentic AI, Permendikdasmen 13/2025 &amp; PPA 2025</h2>
@@ -1576,14 +1720,10 @@ TEST_HTML = """<!DOCTYPE html>
 <header>
   <h1>{{ title }}</h1>
   <p>Pelatihan Literasi Pembelajaran Digital — Penggunaan AI</p>
-  <div class="top-links">
-    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
-    <a href="/modul">Modul Teori &amp; Praktik</a>
-    <a href="/studio">Studio Kuis</a>
-    <a href="/files">Operasi File</a>
-  </div>
+  {{ nav_bar('pelatihan')|safe }}
 </header>
 <div class="wrap">
+  {{ training_nav(test_type)|safe }}
 {% if result %}
   <div class="score-box">
     <h2 style="margin:0 0 6px;color:#065f46;">Hasil {{ title }} Tersimpan</h2>
@@ -1703,14 +1843,9 @@ PERANGKAT_HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>Generator Perangkat Ajar Lengkap</h1>
+  <h1>Generator Media &amp; Perangkat Ajar</h1>
   <p>Modul Ajar / RPP &bull; LKPD &bull; Materi Ajar &bull; Asesmen &amp; Rubrik</p>
-  <div class="top-links">
-    <a href="/">&larr; Beranda (TP &amp; Indikator)</a>
-    <a href="/studio">Studio Kuis</a>
-    <a href="/files">Operasi File</a>
-    <a href="/modul">Modul IHT</a>
-  </div>
+  {{ nav_bar('perangkat')|safe }}
 </header>
 <div class="wrap">
   <div class="tabs no-print">
@@ -2143,6 +2278,7 @@ async function exportWord() {
 
 
 @app.route("/perangkat")
+@app.route("/media-ajar")
 def perangkat_page():
     return render_template_string(PERANGKAT_HTML, mgmps=DEFAULT_MGMPS)
 
@@ -2163,6 +2299,15 @@ def api_perangkat_export_word():
 
 
 @app.route("/")
+def home_page():
+    return render_template_string(HOME_HTML)
+
+
+@app.route("/pelatihan")
+def pelatihan_page():
+    return render_template_string(PELATIHAN_HTML)
+
+
 @app.route("/tp")
 def tp_page():
     return render_template_string(TP_HTML)
