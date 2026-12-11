@@ -18,8 +18,7 @@ Portal web dan perangkat pendukung **Studio Pembelajaran AI** berbasis Antigravi
 
 ## Informasi Deployment VPS
 - **Domain:** `https://belajartanpatakut.web.id/` (Nginx + HTTPS Certbot)
-- **Admin Panel (Login/Ganti Akun Google):** `https://belajartanpatakut.web.id/admin`
-  - PIN Admin diatur melalui environment variable `ADMIN_PIN` pada `/etc/systemd/system/agy-portal.service`.
+- **Catatan Keamanan:** Panel `/admin` web telah dihapus; pengelolaan akun `agy` CLI dan `GEMINI_API_KEY` dilakukan langsung melalui SSH.
 
 ### Lokasi File & Service di VPS
 - **User non-root pelaksana:** `agyweb` (`/home/agyweb`)
@@ -44,7 +43,6 @@ journalctl -u agy-portal -n 50 --no-pager
 systemctl restart agy-portal
 ```
 
-### Mengganti Akun Google / API Key
-1. Buka `https://belajartanpatakut.web.id/admin` dan masukkan `ADMIN_PIN`.
-2. Klik **Mulai Login / Ganti Akun Google**, buka tautan OAuth Google, login, lalu tempel kode otorisasi ke kolom yang tersedia.
-3. Atau gunakan opsi cadangan **`GEMINI_API_KEY`** di halaman `/admin`.
+### Mengganti Akun Google / API Key (via SSH)
+1. Login ke VPS via SSH, lalu jalankan `su - agyweb -c '~/.local/bin/agy'` untuk login/ganti akun Google (gunakan `/logout` di dalam `agy` jika sudah login sebelumnya).
+2. Restart layanan dengan `systemctl restart agy-portal`.
