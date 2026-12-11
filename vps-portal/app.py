@@ -23,7 +23,7 @@ from flask import Flask, jsonify, redirect, render_template_string, request, sen
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET", "agy-sman1juwana-secret-key-2026")
+app.secret_key = os.environ.get("FLASK_SECRET", "agy-belajartanpatakut-secret-key-2026")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "Pass-sementara09")
