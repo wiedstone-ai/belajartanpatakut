@@ -82,9 +82,44 @@
       <div class="card" style="max-width: 680px; margin: 30px auto; padding: 32px 28px;">
         <div class="identity-header" style="text-align: center; margin-bottom: 20px;">
           <h2 style="color: var(--primary-navy); font-size: 1.5rem; margin-bottom: 10px;">English Assessment</h2>
-          <div style="margin-top: 8px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 14px 16px; font-size: 0.95rem; font-weight: 600; line-height: 1.6;">
+          <div style="margin-top: 8px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 14px 16px; font-size: 0.93rem; font-weight: 600; line-height: 1.6;">
             ℹ️ Keterangan Akses: Murid dapat mengakses asesmen dengan <strong>username</strong> dan <strong>password</strong> berformat <code>rombel-nomor presensi</code> (contoh: <code>x-e-5-1</code> untuk rombel X-E5 nomor presensi 1).<br>
-            <span style="font-weight: 400; font-size: 0.88rem; color: #334155;">Data identitas peserta didik dan mata pelajaran sudah terdaftar otomatis di database sekolah.</span>
+            <span style="font-weight: 400; font-size: 0.86rem; color: #334155;">Identitas peserta didik dan mata pelajaran diambil otomatis dari database sekolah.</span>
+          </div>
+        </div>
+
+        <form id="login-form" onsubmit="handleStudentLogin(event)" style="margin-bottom: 16px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="login-username" style="font-weight: 700; color: var(--primary-navy);">Username <span style="color:red;">*</span></label>
+              <input type="text" id="login-username" class="form-control" placeholder="Contoh: x-e-5-1" autocomplete="username" required style="padding: 10px 12px; font-size: 0.95rem;">
+            </div>
+            <div class="form-group">
+              <label for="login-password" style="font-weight: 700; color: var(--primary-navy);">Password <span style="color:red;">*</span></label>
+              <input type="password" id="login-password" class="form-control" placeholder="Contoh: x-e-5-1" autocomplete="current-password" required style="padding: 10px 12px; font-size: 0.95rem;">
+            </div>
+          </div>
+          <div id="login-error" style="display:none; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:8px 12px; border-radius:6px; font-size:0.88rem; margin-bottom:10px;"></div>
+          <button type="submit" id="login-btn" class="btn btn-primary btn-block" style="padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+            🔐 Masuk dengan Akun Siswa
+          </button>
+        </form>
+
+        <div id="student-logged-in" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; padding:14px 16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div style="font-weight:700; color:#166534; font-size:1rem;" id="disp-nama">-</div>
+              <div style="font-size:0.86rem; color:#15803d;" id="disp-detail">-</div>
+            </div>
+            <button type="button" onclick="logoutStudent()" style="background:#ffffff; border:1px solid #cbd5e1; color:#334155; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">Ganti Akun</button>
+          </div>
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+            <button type="button" onclick="goToAssessment('ASAS')" class="btn btn-primary btn-block" style="padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+              📕 Masuk Latihan ASAS Gasal ➔
+            </button>
+            <button type="button" onclick="goToAssessment('ASTS')" class="btn btn-block" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+              📘 Masuk ASTS Gasal ➔
+            </button>
           </div>
         </div>
 
@@ -120,199 +155,128 @@
     </div>
   </footer>
 
+  <script src="user-data.js"></script>
   <script>
-    function validatePresensi(input) {
-      let val = input.value.replace(/\D/g, '');
-      if (val.startsWith('0')) {
-        val = val.replace(/^0+/, '');
-      }
-      let num = parseInt(val, 10);
-      if (num > 36) val = '36';
-      input.value = val;
+    const USER_SHEET_GVIZ = "https://docs.google.com/spreadsheets/d/1W9KTFcyQs7C0a5ggaEJ-J7QIVdXgv9ZL0YNUqwqGmQo/gviz/tq?tqx=out:json&sheet=user";
+
+    function mapTingkatCode(rombel, mapel) {
+      if (rombel.startsWith("X-E")) return "X-E";
+      if (rombel.startsWith("XI-")) return (mapel || "").includes("Tingkat Lanjut") ? "XI-TL" : "XI-F";
+      if (rombel.startsWith("XII-")) return (mapel || "").includes("Tingkat Lanjut") ? "XII-TL" : "XII-F";
+      return "X-E";
     }
 
-    function handleTingkatChange() {
-      const tingkat = document.getElementById('input-tingkat').value;
-      const katBox = document.getElementById('kategori-container');
-      if (tingkat === 'XI' || tingkat === 'XII') {
-        katBox.style.display = 'block';
-      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('sabaku_remedial_progress_')) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (err) {}
-        window.location.href = 'masuk-remedial.html';
-      } else {
-        katBox.style.display = 'none';
-        document.getElementById('kat-wajib').checked = false;
-        document.getElementById('kat-tl').checked = false;
-        updateKategoriCardsUI();
-      }
+    function extractRombelNum(rombel) {
+      const m = String(rombel || "").match(/(\d+)$/);
+      return m ? m[1] : "1";
     }
 
-    function selectKategori(val) {
-      if (val === 'wajib') {
-        document.getElementById('kat-wajib').checked = true;
-      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('sabaku_remedial_progress_')) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (err) {}
-        window.location.href = 'masuk-remedial.html';
-      } else {
-        document.getElementById('kat-tl').checked = true;
-      }
-      updateKategoriCardsUI();
-    }
-
-    function updateKategoriCardsUI() {
-      const isWajib = document.getElementById('kat-wajib').checked;
-      const isTL = document.getElementById('kat-tl').checked;
-
-      const cardWajib = document.getElementById('lbl-kat-wajib');
-      const cardTL = document.getElementById('lbl-kat-tl');
-
-      cardWajib.className = 'kategori-card' + (isWajib ? ' selected' : '');
-      cardTL.className = 'kategori-card' + (isTL ? ' selected-tl' : '');
-    }
-
-    function submitPortalForm(jenisAsesmen) {
-      const tingkatRaw = document.getElementById('input-tingkat').value;
-      const rombel = document.getElementById('input-rombel').value;
-      const presensi = document.getElementById('input-presensi').value.trim();
-      const nama = document.getElementById('input-nama').value.trim();
-
-      if (!tingkatRaw || !rombel || !presensi || !nama) {
-        alert('Harap lengkapi seluruh kolom identitas peserta (Tingkat Kelas, Rombel, Nomor Presensi, dan Nama Lengkap)!');
-        return;
-      }
-
-      let finalTingkatCode = '';
-
-      if (tingkatRaw === 'X') {
-        finalTingkatCode = 'X-E';
-      } else if (tingkatRaw === 'XI') {
-        const isWajib = document.getElementById('kat-wajib').checked;
-        const isTL = document.getElementById('kat-tl').checked;
-        if (!isWajib && !isTL) {
-          alert('Untuk Kelas XI, Anda harus memilih kategori mata pelajaran:\n• Bahasa Inggris Wajib atau\n• Bahasa Inggris Tingkat Lanjut!');
-          document.getElementById('kategori-container').scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-        finalTingkatCode = isTL ? 'XI-TL' : 'XI-F';
-      } else if (tingkatRaw === 'XII') {
-        const isWajib = document.getElementById('kat-wajib').checked;
-        const isTL = document.getElementById('kat-tl').checked;
-        if (!isWajib && !isTL) {
-          alert('Untuk Kelas XII, Anda harus memilih kategori mata pelajaran:\n• Bahasa Inggris Wajib atau\n• Bahasa Inggris Tingkat Lanjut!');
-          document.getElementById('kategori-container').scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-        finalTingkatCode = isTL ? 'XII-TL' : 'XII-F';
-      }
-
-      const pNum = parseInt(presensi, 10);
-      if (isNaN(pNum) || pNum < 1 || pNum > 36) {
-        alert('Nomor presensi harus berupa angka antara 1 sampai 36 (tanpa angka nol di depannya)!');
-        return;
-      }
-
-      // Simpan Identitas Siswa ke LocalStorage
-      const studentData = {
-        tingkat: finalTingkatCode,
-        rombel,
-        presensi,
-        nama,
-        jenisAsesmen: jenisAsesmen,
-        mode: (jenisAsesmen === 'ASAS') ? 'practice' : 'exam',
-        loginTime: Date.now()
-      };
-      localStorage.setItem('sabaku_current_student', JSON.stringify(studentData));
-
-      // Arahkan ke instrumen latihan/asesmen sesuai jenis asesmen dan tingkat kelas
-      if (jenisAsesmen === 'ASAS') {
-        // Latihan ASAS: Akses Bebas Langsung Masuk ke Ujian yang Sesuai
-        if (finalTingkatCode === 'XI-TL') {
-          window.location.href = 'kelas-xi-tl-asas.html';
-        } else if (finalTingkatCode === 'XI-F') {
-          window.location.href = 'kelas-xi-asas.html';
-        } else if (finalTingkatCode === 'XII-TL') {
-          window.location.href = 'kelas-xii-tl-asas.html';
-        } else if (finalTingkatCode === 'XII-F') {
-          window.location.href = 'kelas-xii-asas.html';
-        } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('sabaku_remedial_progress_')) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (err) {}
-        window.location.href = 'masuk-remedial.html';
-      } else {
-          window.location.href = 'kelas-x-asas.html';
-        }
-      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('sabaku_remedial_progress_')) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (err) {}
-        window.location.href = 'masuk-remedial.html';
-      } else {
-        // Mode ASTS Real: Hapus cache jawaban ASTS lama agar peserta wajib mengisi ulang dari awal
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('sabaku_asts_progress_')) {
-              localStorage.removeItem(k);
-            }
-          });
-        } catch (err) {}
-        // Menuju Verifikasi Password Pengawas (masuk-asts.html)
-        window.location.href = 'masuk-asts.html';
-      }
-    }
-
-    // Isi otomatis identitas jika sebelumnya sudah pernah mengisi pada peramban ini
-    window.addEventListener('DOMContentLoaded', () => {
+    async function findUserInSheet(uname, pwd) {
       try {
-        const prev = JSON.parse(localStorage.getItem('sabaku_current_student') || '{}');
-        if (prev.nama) document.getElementById('input-nama').value = prev.nama;
-        if (prev.rombel) document.getElementById('input-rombel').value = prev.rombel;
-        if (prev.presensi) document.getElementById('input-presensi').value = prev.presensi;
-
-        if (prev.tingkat) {
-          if (prev.tingkat === 'X-E') {
-            document.getElementById('input-tingkat').value = 'X';
-          } else if (prev.tingkat === 'XI-F') {
-            document.getElementById('input-tingkat').value = 'XI';
-            handleTingkatChange();
-            selectKategori('wajib');
-          } else if (prev.tingkat === 'XI-TL') {
-            document.getElementById('input-tingkat').value = 'XI';
-            handleTingkatChange();
-            selectKategori('tl');
-          } else if (prev.tingkat === 'XII-F') {
-            document.getElementById('input-tingkat').value = 'XII';
-            handleTingkatChange();
-            selectKategori('wajib');
-          } else if (prev.tingkat === 'XII-TL') {
-            document.getElementById('input-tingkat').value = 'XII';
-            handleTingkatChange();
-            selectKategori('tl');
+        const res = await fetch(USER_SHEET_GVIZ);
+        const text = await res.text();
+        const jsonStr = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+        const data = JSON.parse(jsonStr);
+        const rows = (data.table && data.table.rows) || [];
+        for (const r of rows) {
+          const c = r.c || [];
+          const u = String(c[0] && c[0].v || "").trim().toLowerCase();
+          const p = String(c[1] && c[1].v || "").trim().toLowerCase();
+          if (u === uname && p === pwd) {
+            return {
+              u, p,
+              nisn: String(c[2] && c[2].v || "").trim(),
+              nama: String(c[3] && c[3].v || "").trim(),
+              rombel: String(c[4] && c[4].v || "").trim(),
+              no: String(c[5] && c[5].v || "").trim(),
+              mapel: String(c[6] && c[6].v || "Bahasa Inggris Wajib").trim()
+            };
           }
         }
-      } catch (err) {
-        console.warn('Session autofill error:', err);
+      } catch (e) {}
+      const local = window.SABAKU_USERS && window.SABAKU_USERS[uname];
+      if (local && String(local.p).toLowerCase() === pwd) return local;
+      return null;
+    }
+
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById("login-username").value.trim().toLowerCase();
+      const pwd = document.getElementById("login-password").value.trim().toLowerCase();
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("login-btn");
+      errEl.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Memeriksa akun...";
+
+      const user = await findUserInSheet(uname, pwd);
+      btn.disabled = false;
+      btn.textContent = "🔐 Masuk dengan Akun Siswa";
+
+      if (!user) {
+        errEl.textContent = "Username atau password tidak ditemukan. Gunakan format rombel-nomor presensi (contoh: x-e-5-1).";
+        errEl.style.display = "block";
+        return;
       }
+
+      const studentData = {
+        username: user.u,
+        nisn: user.nisn,
+        tingkat: mapTingkatCode(user.rombel, user.mapel),
+        rombel: extractRombelNum(user.rombel),
+        rombelFull: user.rombel,
+        presensi: String(user.no),
+        nama: user.nama,
+        mapel: user.mapel,
+        loginTime: Date.now()
+      };
+      localStorage.setItem("sabaku_current_student", JSON.stringify(studentData));
+      showLoggedInPanel(studentData);
+    }
+
+    function showLoggedInPanel(s) {
+      document.getElementById("login-form").style.display = "none";
+      document.getElementById("student-logged-in").style.display = "block";
+      document.getElementById("disp-nama").textContent = s.nama;
+      document.getElementById("disp-detail").textContent = `${s.rombelFull || (s.tingkat + s.rombel)} • Presensi #${s.presensi} • ${s.mapel || "Bahasa Inggris Wajib"}`;
+    }
+
+    function logoutStudent() {
+      localStorage.removeItem("sabaku_current_student");
+      document.getElementById("student-logged-in").style.display = "none";
+      document.getElementById("login-form").style.display = "block";
+    }
+
+    function goToAssessment(jenisAsesmen) {
+      const s = JSON.parse(localStorage.getItem("sabaku_current_student") || "null");
+      if (!s) return;
+      s.jenisAsesmen = jenisAsesmen;
+      s.mode = (jenisAsesmen === "ASAS") ? "practice" : "exam";
+      localStorage.setItem("sabaku_current_student", JSON.stringify(s));
+
+      if (jenisAsesmen === "ASAS") {
+        if (s.tingkat === "XI-TL") window.location.href = "kelas-xi-tl-asas.html";
+        else if (s.tingkat === "XI-F") window.location.href = "kelas-xi-asas.html";
+        else if (s.tingkat === "XII-TL") window.location.href = "kelas-xii-tl-asas.html";
+        else if (s.tingkat === "XII-F") window.location.href = "kelas-xii-asas.html";
+        else window.location.href = "kelas-x-asas.html";
+      } else {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith("sabaku_asts_progress_")) localStorage.removeItem(k);
+          });
+        } catch (err) {}
+        window.location.href = "masuk-asts.html";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const prev = JSON.parse(localStorage.getItem("sabaku_current_student") || "null");
+        if (prev && prev.nama && prev.username) {
+          showLoggedInPanel(prev);
+        }
+      } catch (err) {}
     });
   </script>
 </body>

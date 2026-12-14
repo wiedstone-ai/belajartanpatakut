@@ -891,9 +891,7 @@ function initStudentData() {
   } catch (e) {
     console.warn("Portal data error:", e);
   }
-  const modal = document.getElementById("identity-prompt-modal");
-  if (modal) modal.style.display = "flex";
-  else startFreshTest();
+  window.location.href = "index.html";
 }
 
 function handleDirectIdentitySubmit(e) {
