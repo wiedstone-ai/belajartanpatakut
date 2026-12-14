@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator RPM &amp; LKPD — Belajar Tanpa Takut</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">Belajar Tanpa Takut</a>
+      <nav class="nav">
+        <a href="index.html">Beranda</a>
+        <a href="generator-rpm.html" class="active">Generator RPM &amp; LKPD</a>
+        <a href="kuis-studio.html">Kuis Studio</a>
+        <a href="perangkat-ajar.html">Perangkat Ajar SMAN 1 Bae</a>
+        <a href="cv.html">Curriculum Vitae</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 style="margin-bottom:0.25rem;">Generator RPM &amp; LKPD (Permendikdasmen No. 13/2025 &amp; PPA Revisi 2025)</h2>
+    <p style="color:#475569;margin-top:0;">Karya portofolio pelatihan IHT Literasi AI SMA Negeri 1 Juwana Pati — berjalan langsung di browser berbasis HTML &amp; JavaScript.</p>
+
+    <div class="panel">
+      <div class="btn-row" style="margin-bottom:1rem;">
+        <button type="button" class="btn btn-primary" onclick="setMode('rpp')">1. Rencana Pembelajaran Mendalam (RPM)</button>
+        <button type="button" class="btn btn-outline" onclick="setMode('lkpd')">2. LKPD Berdiferensiasi</button>
+        <button type="button" class="btn btn-outline" onclick="setMode('asesmen')">3. Asesmen &amp; Rubrik KKTP</button>
+      </div>
+
+      <div class="form-grid">
+        <div><label>Sekolah</label><input id="sekolah" value="SMA Negeri 1 Bae Kudus"></div>
+        <div><label>Kota</label><input id="kota" value="Kudus"></div>
+        <div><label>Kepala Sekolah</label><input id="kepsek" value="Sukandar, S.Pd., M.Pd."></div>
+        <div><label>NIP Kepala Sekolah</label><input id="nipKepsek" value="19721203 200012 1 005"></div>
+        <div><label>Guru Mata Pelajaran</label><input id="guru" value="Widio Pranoto, S.Pd., M.Si."></div>
+        <div><label>NIP Guru</label><input id="nipGuru" value="19790519 200604 1 010"></div>
+        <div><label>Mata Pelajaran</label><input id="mapel" value="Bahasa Inggris"></div>
+        <div><label>Kelas / Fase</label><input id="kelas" value="X / Fase E"></div>
+        <div><label>Semester / Tahun</label><input id="semester" value="Gasal / 2026-2027"></div>
+        <div><label>Alokasi Waktu</label><input id="alokasi" value="3 JP x 45 Menit (1 Pekan)"></div>
+        <div>
+          <label>Model Pembelajaran</label>
+          <select id="model">
+            <option>Problem Based Learning (PBL)</option>
+            <option>Project Based Learning (PjBL)</option>
+            <option>Discovery Learning</option>
+            <option>Inquiry Learning</option>
+          </select>
+        </div>
+        <div><label>Materi Pokok</label><input id="materi" value="Descriptive Text (Authentic Tourism &amp; Athletes)"></div>
+      </div>
+
+      <label>Tujuan Pembelajaran (TP)</label>
+      <input id="tp" value="Peserta didik mampu mengidentifikasi, menganalisis, dan memproduksi teks deskriptif lisan/tulis berbasis teks otentik secara kritis.">
+      <label>Pertanyaan Pemantik</label>
+      <input id="pemantik" value="Mengapa memahami struktur dan pesan utama dalam teks otentik penting untuk komunikasi nyata?">
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="renderDoc()">Buat Pratinjau Dokumen</button>
+        <button type="button" class="btn btn-emerald" onclick="downloadHtml()">Unduh HTML Siap Cetak</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / PDF</button>
+      </div>
+    </div>
+
+    <div id="preview" class="preview-box"></div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Widio Pranoto • Belajar Tanpa Takut (belajartanpatakut.web.id)</footer>
+
+  <script>
+    let currentMode = "rpp";
+    const SINTAKS = {
+      "Problem Based Learning (PBL)": ["Orientasi pada masalah kontekstual", "Mengorganisasi peserta didik", "Membimbing penyelidikan", "Mengembangkan & menyajikan karya", "Menganalisis & mengevaluasi pemecahan masalah"],
+      "Project Based Learning (PjBL)": ["Pertanyaan mendasar", "Mendesain perencanaan proyek", "Menyusun jadwal proyek", "Memonitor kemajuan proyek", "Menguji hasil & mengevaluasi pengalaman"],
+      "Discovery Learning": ["Pemberian rangsangan (Stimulation)", "Identifikasi masalah", "Pengumpulan data", "Pengolahan data", "Pembuktian & simpulan"],
+      "Inquiry Learning": ["Orientasi fenomena", "Merumuskan pertanyaan", "Mengumpulkan & menguji data", "Merumuskan kesimpulan", "Refleksi inkuiri"]
+    };
+    function setMode(m) { currentMode = m; renderDoc(); }
+    function v(id) { return document.getElementById(id).value.trim(); }
+    function renderDoc() {
+      const d = { sekolah: v("sekolah"), kota: v("kota"), kepsek: v("kepsek"), nipKepsek: v("nipKepsek"), guru: v("guru"), nipGuru: v("nipGuru"), mapel: v("mapel"), kelas: v("kelas"), semester: v("semester"), alokasi: v("alokasi"), model: v("model"), materi: v("materi"), tp: v("tp"), pemantik: v("pemantik") };
+      const titles = { rpp: "RENCANA PEMBELAJARAN MENDALAM (RPM)", lkpd: "LEMBAR KERJA PESERTA DIDIK (LKPD) BERDIFERENSIASI", asesmen: "RENCANA ASESMEN FORMATIF, SUMATIF & RUBRIK KKTP" };
+      const steps = SINTAKS[d.model] || SINTAKS["Problem Based Learning (PBL)"];
+      let html = `<h2 style="text-align:center;margin:0 0 4px;">${titles[currentMode]}</h2><p style="text-align:center;margin:0 0 12px;color:#475569;">${d.sekolah} • Kurikulum Merdeka (Permendikdasmen No. 13/2025 &amp; PPA 2025)</p>`;
+      html += `<table><tr><th>Mata Pelajaran</th><td>${d.mapel}</td><th>Kelas / Fase</th><td>${d.kelas}</td></tr><tr><th>Semester / Tahun</th><td>${d.semester}</td><th>Alokasi Waktu</th><td>${d.alokasi}</td></tr><tr><th>Materi Pokok</th><td>${d.materi}</td><th>Model</th><td>${d.model}</td></tr></table>`;
+      html += `<p><strong>Tujuan Pembelajaran:</strong> ${d.tp}</p><p><strong>Pertanyaan Pemantik:</strong> <em>"${d.pemantik}"</em></p>`;
+      if (currentMode === "rpp") {
+        html += `<h3>A. Prinsip Pembelajaran Mendalam</h3><ul><li><strong>Berkesadaran (Mindful):</strong> Peserta didik menyadari tujuan belajar dan merefleksikan pemahaman secara mandiri.</li><li><strong>Bermakna (Meaningful):</strong> Materi ${d.materi} dikaitkan langsung dengan teks otentik dan konteks kehidupan nyata.</li><li><strong>Menggembirakan (Joyful):</strong> Suasana belajar inklusif, kolaboratif, dan aman secara emosional.</li></ul>`;
+        html += `<h3>B. Langkah Pembelajaran (Memahami – Mengaplikasi – Merefleksi)</h3><ul><li><strong>Pendahuluan &amp; Pre-Test Formatif:</strong> Salam, apersepsi, pemantik, dan pemetaan kesiapan awal.</li><li><strong>Tahap Memahami:</strong> ${steps[0]} &amp; ${steps[1]} melalui teks otentik.</li><li><strong>Tahap Mengaplikasi:</strong> ${steps[2]} &amp; ${steps[3]} melalui LKPD Berdiferensiasi.</li><li><strong>Tahap Merefleksi:</strong> ${steps[4]} serta Post-Test Formatif &amp; umpan balik.</li></ul>`;
+      } else if (currentMode === "lkpd") {
+        html += `<h3>Aktivitas Bertahap (Memahami → Mengaplikasi → Merefleksi)</h3><table><tr><th>Tahap</th><th>Instruksi Tugas (${d.materi})</th><th>Catatan Kelompok</th></tr><tr><td><strong>1. Memahami</strong></td><td>Identifikasi gagasan utama, struktur teks, dan kosakata kunci dari bacaan otentik.</td><td></td></tr><tr><td><strong>2. Mengaplikasi</strong></td><td>Analisis fitur kebahasaan dan susun draf karya kontekstual bersama kelompok.</td><td></td></tr><tr><td><strong>3. Merefleksi</strong></td><td>Tuliskan simpulan bermakna dan bagian yang masih perlu diperdalam.</td><td></td></tr></table>`;
+      } else {
+        html += `<h3>Pemisahan Asesmen &amp; Rubrik KKTP</h3><ul><li><strong>Formatif (Pre-Test &amp; Post-Test):</strong> Umpan balik proses belajar (tidak masuk nilai rapor).</li><li><strong>Sumatif (Asesmen Harian &amp; Pengayaan):</strong> Mengukur ketercapaian KKTP (&ge; 75).</li></ul><table><tr><th>Aspek</th><th>Perlu Bimbingan (0–60)</th><th>Cukup (61–74)</th><th>Baik (75–87)</th><th>Sangat Baik (88–100)</th></tr><tr><td>Penguasaan ${d.materi}</td><td>Belum menguasai konsep dasar</td><td>Sebagian konsep tepat</td><td>Tepat dan runtut</td><td>Mendalam, kritis, dan orisinal</td></tr></table>`;
+      }
+      html += `<table style="margin-top:20px;border:none;"><tr><td style="border:none;width:50%;">Mengetahui,<br>Kepala ${d.sekolah}<br><br><br><strong>${d.kepsek}</strong><br>NIP. ${d.nipKepsek}</td><td style="border:none;width:50%;">${d.kota}, 2026<br>Guru Mata Pelajaran<br><br><br><strong>${d.guru}</strong><br>NIP. ${d.nipGuru}</td></tr></table>`;
+      document.getElementById("preview").innerHTML = html;
+    }
+    function downloadHtml() {
+      const content = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Dokumen Perangkat Ajar</title><style>body{font-family:Arial,sans-serif;font-size:11pt;color:#000;max-width:850px;margin:24px auto;}table{width:100%;border-collapse:collapse;margin:10px 0;}th,td{border:1px solid #000;padding:6px;text-align:left;}</style></head><body>${document.getElementById("preview").innerHTML}</body></html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: "text/html" }));
+      a.download = `perangkat-${currentMode}.html`;
+      a.click();
+    }
+    renderDoc();
+  </script>
+</body>
+</html>

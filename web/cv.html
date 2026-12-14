@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curriculum Vitae — Widio Pranoto, S.Pd., M.Si.</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cv-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
+    .cv-side { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: #ffffff; border-radius: 16px; padding: 1.75rem; }
+    .cv-side h1, .cv-side h3, .cv-side p, .cv-side a { color: #ffffff; }
+    .cv-photo { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; margin: 0 auto 1rem; border: 4px solid rgba(255,255,255,0.35); background: #e2e8f0; }
+    .cv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cv-box { background: rgba(255,255,255,0.12); padding: 0.7rem 0.85rem; border-radius: 10px; margin-bottom: 0.65rem; font-size: 0.88rem; }
+    .timeline { border-left: 2px solid #bfdbfe; padding-left: 1.25rem; margin-left: 0.4rem; }
+    .tl-item { position: relative; margin-bottom: 1.35rem; }
+    .tl-dot { position: absolute; left: -1.65rem; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: #1e40af; border: 2px solid #ffffff; }
+    .pill { display: inline-block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; margin: 0.25rem 0.25rem 0 0; }
+    @media (max-width: 820px) { .cv-wrap { grid-template-columns: 1fr; } }
+    @media print { .topbar, .no-print, .footer { display: none !important; } body { background: #ffffff; } .container { padding: 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">Belajar Tanpa Takut</a>
+      <nav class="nav">
+        <a href="index.html">Beranda</a>
+        <a href="generator-rpm.html">Generator RPM &amp; LKPD</a>
+        <a href="kuis-studio.html">Kuis Studio</a>
+        <a href="perangkat-ajar.html">Perangkat Ajar SMAN 1 Bae</a>
+        <a href="cv.html" class="active">Curriculum Vitae</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="btn-row no-print" style="justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+      <h2 style="margin:0;">Curriculum Vitae</h2>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+        <a href="https://github.com/wiedstone-ai/Curriculum-Vitae" target="_blank" rel="noopener" class="btn btn-outline">Repo GitHub CV</a>
+      </div>
+    </div>
+
+    <div class="cv-wrap">
+      <aside class="cv-side">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+          <div class="cv-photo">
+            <img src="WIDIO KHAKI ASLI.jpg" alt="Foto Widio Pranoto, S.Pd., M.Si.">
+          </div>
+          <h1 style="font-size:1.35rem;margin-bottom:0.25rem;">Widio Pranoto, S.Pd., M.Si.</h1>
+          <p style="margin:0;font-size:0.92rem;opacity:0.9;">Guru Ahli Madya / Pembina Tk. I</p>
+          <p style="margin:0.2rem 0 0;font-size:0.8rem;opacity:0.8;">NIP. 19790519 200604 1 010</p>
+        </div>
+
+        <h3 style="font-size:1rem;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:0.35rem;margin-bottom:0.75rem;">Kontak</h3>
+        <div style="font-size:0.88rem;margin-bottom:1.25rem;">
+          <p style="margin:0 0 0.5rem;">Kavling SD Ngembal Kulon 1, RT 4 RW 1, Kec. Jati, Kab. Kudus, Jawa Tengah</p>
+          <p style="margin:0 0 0.5rem;">WhatsApp: <a href="https://wa.me/6285640704046" target="_blank" rel="noopener">0856 4070 4046</a></p>
+          <p style="margin:0;">Email: widiopranoto@gmail.com</p>
+        </div>
+
+        <h3 style="font-size:1rem;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:0.35rem;margin-bottom:0.75rem;">Lisensi &amp; Keahlian</h3>
+        <div class="cv-box"><strong>TOEIC (2024–2026)</strong><br>Score: 965 / 990</div>
+        <div class="cv-box"><strong>Bahasa</strong><br>English for Journalism (US State Dept)</div>
+        <div class="cv-box"><strong>Teknologi</strong><br>JavaScript, HTML, CSS, Gemini AI, Python</div>
+
+        <h3 style="font-size:1rem;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:0.35rem;margin:1.25rem 0 0.75rem;">Pendidikan</h3>
+        <div style="font-size:0.88rem;display:grid;gap:0.75rem;">
+          <div><strong>James Madison Univ., USA</strong><br><em>Audit Courses (EdTech &amp; TESL)</em><br><span style="opacity:0.8;">2012</span></div>
+          <div><strong>Univ. Diponegoro</strong><br><em>Magister Ilmu Administrasi</em><br><span style="opacity:0.8;">2008 – 2011</span></div>
+          <div><strong>Univ. Negeri Semarang</strong><br><em>S1 Pendidikan Bahasa Inggris</em><br><span style="opacity:0.8;">1999 – 2005</span></div>
+        </div>
+      </aside>
+
+      <div>
+        <section class="panel">
+          <h3 style="color:#1e3a8a;margin-bottom:1rem;">Karir &amp; Pengalaman</h3>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <h4 style="margin:0 0 0.15rem;">Guru Bahasa Inggris — SMA Negeri 1 Bae Kudus</h4>
+              <p style="margin:0 0 0.4rem;font-size:0.85rem;color:#64748b;">Oktober 2026 — Sekarang</p>
+              <p style="margin:0;font-size:0.92rem;color:#334155;">
+                Mengajar Bahasa Inggris Umum (Wajib) dan Bahasa Inggris Tingkat Lanjut (Fase E &amp; F), menyusun perangkat pembelajaran mendalam (RPM), LKPD, serta sistem evaluasi CBT berbasis web.
+              </p>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:#3b82f6;"></div>
+              <h4 style="margin:0 0 0.15rem;">Guru Bahasa Inggris — SMK Negeri 2 Pati</h4>
+              <p style="margin:0 0 0.4rem;font-size:0.85rem;color:#64748b;">2006 — September 2026</p>
+              <div>
+                <span class="pill">Wakasek Kurikulum SMKN 2 Pati (2024–2026)</span>
+                <span class="pill">Wakasek Humas SMKN 2 Pati (2020–2022)</span>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot" style="background:#3b82f6;"></div>
+              <h4 style="margin:0 0 0.15rem;">Tutor Universitas Terbuka</h4>
+              <p style="margin:0 0 0.3rem;font-size:0.85rem;color:#64748b;">2020 — Sekarang</p>
+              <p style="margin:0;font-size:0.92rem;color:#334155;">Mata Kuliah: Bahasa Inggris (Niaga dan Guru SD), Perilaku Organisasi (Manajemen).</p>
+            </div>
+            <div class="tl-item" style="margin-bottom:0;">
+              <div class="tl-dot" style="background:#3b82f6;"></div>
+              <h4 style="margin:0 0 0.15rem;">Pendidikan Guru Penggerak (PGP)</h4>
+              <p style="margin:0;font-size:0.92rem;color:#334155;">Instruktur Nasional, Fasilitator (Angkatan 8 &amp; 11), dan Pendamping Praktik (Angkatan 4).</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 style="color:#1e3a8a;margin-bottom:1rem;">Prestasi Utama</h3>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+            <div class="card" style="padding:1rem;border-left:4px solid #16a34a;">
+              <span class="badge badge-green">Internasional</span>
+              <strong>Awardee ILEP USA</strong>
+              <p style="margin:0.25rem 0 0;font-size:0.85rem;">AMINEF &amp; US Dept of State (2012)</p>
+            </div>
+            <div class="card" style="padding:1rem;border-left:4px solid #dc2626;">
+              <span class="badge" style="background:#fee2e2;color:#991b1b;">Nasional</span>
+              <strong>Juara 1 Inovasi Pembelajaran Guru</strong>
+              <p style="margin:0.25rem 0 0;font-size:0.85rem;">Tingkat Nasional (2019)</p>
+            </div>
+            <div class="card" style="padding:1rem;border-left:4px solid #dc2626;">
+              <span class="badge" style="background:#fee2e2;color:#991b1b;">Nasional</span>
+              <strong>Awardee Mikrokredensial LitNum</strong>
+              <p style="margin:0.25rem 0 0;font-size:0.85rem;">LPDP &amp; Flinders Univ. Australia (2025)</p>
+            </div>
+            <div class="card" style="padding:1rem;border-left:4px solid #d97706;">
+              <span class="badge" style="background:#fef3c7;color:#92400e;">Provinsi</span>
+              <strong>Guru Penggerak Rekognisi</strong>
+              <p style="margin:0.25rem 0 0;font-size:0.85rem;">Angkatan 8 (2023)</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 style="color:#1e3a8a;margin-bottom:1rem;">Publikasi &amp; Best Practice</h3>
+          <div style="display:grid;gap:0.75rem;">
+            <div style="padding:0.85rem 1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+              <strong style="color:#1e40af;">GEMA LITERASI-NUMERASI (GEMALITNUM)</strong>
+              <p style="margin:0.2rem 0 0;font-size:0.88rem;color:#475569;"><em>Best Practice Transformasi Pendidikan Berbasis Data (2025)</em></p>
+            </div>
+            <div style="padding:0.85rem 1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+              <strong style="color:#1e40af;">Diferensiasi Pembelajaran dengan Gemini AI</strong>
+              <p style="margin:0.2rem 0 0;font-size:0.88rem;color:#475569;"><em>Penelitian Tindakan Kelas - Keterampilan Speaking (2024)</em></p>
+            </div>
+            <div style="padding:0.85rem 1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+              <strong style="color:#1e40af;">Point Cam (Talking Points and Flipcam)</strong>
+              <p style="margin:0.2rem 0 0;font-size:0.88rem;color:#475569;"><em>Metode Pelatihan Debat Bahasa Inggris (2021)</em></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 Widio Pranoto • Belajar Tanpa Takut (belajartanpatakut.web.id)
+  </footer>
+</body>
+</html>

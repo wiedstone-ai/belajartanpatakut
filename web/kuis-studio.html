@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Studio Interaktif — Belajar Tanpa Takut</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">Belajar Tanpa Takut</a>
+      <nav class="nav">
+        <a href="index.html">Beranda</a>
+        <a href="generator-rpm.html">Generator RPM &amp; LKPD</a>
+        <a href="kuis-studio.html" class="active">Kuis Studio</a>
+        <a href="perangkat-ajar.html">Perangkat Ajar SMAN 1 Bae</a>
+        <a href="cv.html">Curriculum Vitae</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 style="margin-bottom:0.25rem;">Kuis Studio Interaktif (HTML + JS Satu File)</h2>
+    <p style="color:#475569;margin-top:0;">Karya pelatihan IHT Literasi AI SMAN 1 Juwana Pati — susun butir soal, uji langsung di browser, lalu unduh sebagai file HTML mandiri untuk dibagikan ke siswa via WhatsApp/HP.</p>
+
+    <div class="panel">
+      <div class="form-grid">
+        <div><label>Judul Kuis</label><input id="quizTitle" value="Kuis Formatif Bahasa Inggris — Authentic Reading"></div>
+        <div><label>Nama Guru / Pembuat</label><input id="quizAuthor" value="Widio Pranoto, S.Pd., M.Si."></div>
+      </div>
+      <label>Daftar Soal (Format per baris: Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Huruf Benar A-D)</label>
+      <textarea id="quizData" rows="6">What is the primary social function of a Descriptive Text? | To argue for a policy | To describe a specific person, place, or thing | To tell a chronological legend | To list cooking steps | B
+Which sentence uses the Simple Present Tense correctly for general facts? | Komodo dragons lived on islands | Komodo dragons inhabit Komodo National Park | Komodo dragons will visiting the park | Komodo dragons are inhabit the island | B
+Why should students verify sources when reading online articles? | To ensure accuracy and avoid misinformation | To make the text longer | To memorize difficult words only | To avoid reading the conclusion | A</textarea>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="buildPreview()">Muat Pratinjau Kuis</button>
+        <button type="button" class="btn btn-emerald" onclick="exportQuizHtml()">Unduh Kuis HTML Mandiri</button>
+      </div>
+    </div>
+
+    <div id="quizPreview" class="panel"></div>
+  </main>
+
+  <footer class="footer">&copy; 2026 Widio Pranoto • Belajar Tanpa Takut (belajartanpatakut.web.id)</footer>
+
+  <script>
+    function parseQuestions() {
+      return document.getElementById("quizData").value.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        return { q: parts[0] || "", opts: [parts[1] || "", parts[2] || "", parts[3] || "", parts[4] || ""], ans: (parts[5] || "A").toUpperCase() };
+      });
+    }
+    function buildPreview() {
+      const title = document.getElementById("quizTitle").value.trim();
+      const qs = parseQuestions();
+      let html = `<h3 style="margin-top:0;">Pratinjau: ${title}</h3>`;
+      qs.forEach((item, idx) => {
+        html += `<div style="margin-bottom:1rem;padding:0.9rem;border:1px solid #e2e8f0;border-radius:10px;"><p style="margin:0 0 0.5rem;"><strong>${idx + 1}. ${item.q}</strong></p>`;
+        ["A", "B", "C", "D"].forEach((lbl, oi) => {
+          html += `<label style="font-weight:400;display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;cursor:pointer;"><input type="radio" name="q${idx}" value="${lbl}" style="width:auto;margin:0;"> ${lbl}. ${item.opts[oi]}</label>`;
+        });
+        html += `</div>`;
+      });
+      html += `<button type="button" class="btn btn-primary" onclick="gradePreview()">Periksa Skor</button><p id="scoreOut" style="font-weight:700;margin-top:0.75rem;"></p>`;
+      document.getElementById("quizPreview").innerHTML = html;
+    }
+    function gradePreview() {
+      const qs = parseQuestions();
+      let benar = 0;
+      qs.forEach((item, idx) => {
+        const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (sel && sel.value === item.ans) benar++;
+      });
+      const skor = qs.length ? Math.round((benar / qs.length) * 100) : 0;
+      document.getElementById("scoreOut").textContent = `Skor Anda: ${skor} (${benar} benar dari ${qs.length} soal)`;
+    }
+    function exportQuizHtml() {
+      const title = document.getElementById("quizTitle").value.trim();
+      const author = document.getElementById("quizAuthor").value.trim();
+      const qs = parseQuestions();
+      const html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font-family:Arial,sans-serif;background:#f8fafc;margin:0;padding:16px;color:#0f172a}.box{max-width:720px;margin:auto;background:#fff;padding:20px;border-radius:12px;border:1px solid #e2e8f0}.q{margin-bottom:14px;padding:12px;border:1px solid #e2e8f0;border-radius:8px}button{background:#1e40af;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer}</style></head><body><div class="box"><h2>${title}</h2><p>Guru: ${author}</p><div id="app"></div><button onclick="cek()">Kirim &amp; Lihat Skor</button><p id="res" style="font-weight:700"></p></div><script>const qs=${JSON.stringify(qs)};document.getElementById("app").innerHTML=qs.map((x,i)=>\`<div class="q"><p><b>\${i+1}. \${x.q}</b></p>\${["A","B","C","D"].map((l,j)=>\`<label style="display:block;margin:4px 0"><input type="radio" name="q\${i}" value="\${l}"> \${l}. \${x.opts[j]}</label>\`).join("")}</div>\`).join("");function cek(){let b=0;qs.forEach((x,i)=>{const s=document.querySelector(\`input[name="q\${i}"]:checked\`);if(s&&s.value===x.ans)b++;});document.getElementById("res").textContent="Skor: "+Math.round((b/qs.length)*100)+" ("+b+"/"+qs.length+")";}<\/script></body></html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      a.download = "kuis-interaktif.html";
+      a.click();
+    }
+    buildPreview();
+  </script>
+</body>
+</html>
