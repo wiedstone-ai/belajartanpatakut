@@ -65,108 +65,20 @@
   <main>
     <section id="identity-screen">
       <div class="card" style="max-width: 680px; margin: 30px auto; padding: 32px 28px;">
-        <div class="identity-header" style="text-align: center; margin-bottom: 24px;">
-          <h2 style="color: var(--primary-navy); font-size: 1.5rem; margin-bottom: 6px;">Identitas Peserta Didik</h2>
-          <p style="color: var(--text-muted); font-size: 0.95rem;">
-            Silakan lengkapi data identitas Anda di bawah ini untuk masuk ke ruang asesmen:
-          </p>
-          <div style="margin-top: 12px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; font-weight: 600;">
-            ℹ️ Keterangan Akses: Murid dapat mengakses asesmen dengan <strong>username</strong> dan <strong>password</strong> berformat <code>rombel-nomor presensi</code> (contoh: <code>x-e-5-1</code> untuk rombel X-E5 nomor presensi 1).
+        <div class="identity-header" style="text-align: center; margin-bottom: 20px;">
+          <h2 style="color: var(--primary-navy); font-size: 1.5rem; margin-bottom: 10px;">Portal Asesmen Bahasa Inggris</h2>
+          <div style="margin-top: 8px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 14px 16px; font-size: 0.95rem; font-weight: 600; line-height: 1.6;">
+            ℹ️ Keterangan Akses: Murid dapat mengakses asesmen dengan <strong>username</strong> dan <strong>password</strong> berformat <code>rombel-nomor presensi</code> (contoh: <code>x-e-5-1</code> untuk rombel X-E5 nomor presensi 1).<br>
+            <span style="font-weight: 400; font-size: 0.88rem; color: #334155;">Data identitas peserta didik dan mata pelajaran sudah terdaftar otomatis di database sekolah.</span>
           </div>
         </div>
 
-        <form id="student-portal-form" onsubmit="event.preventDefault()">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="input-tingkat" style="font-weight: 700; color: var(--primary-navy);">
-                Pilih Tingkat Kelas <span style="color:red;">*</span>
-              </label>
-              <select id="input-tingkat" class="form-control" required onchange="handleTingkatChange()" style="padding: 10px 12px; font-size: 0.95rem;">
-                <option value="">-- Pilih Tingkat Kelas --</option>
-                <option value="X">Kelas X (Fase E)</option>
-                <option value="XI">Kelas XI (Fase F)</option>
-                <option value="XII">Kelas XII (Fase F)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="input-rombel" style="font-weight: 700; color: var(--primary-navy);">
-                Rombel (Rombongan Belajar) <span style="color:red;">*</span>
-              </label>
-              <select id="input-rombel" class="form-control" required style="padding: 10px 12px; font-size: 0.95rem;">
-                <option value="">-- Pilih Rombel (1 s.d. 12) --</option>
-                <option value="1">Rombel 1</option>
-                <option value="2">Rombel 2</option>
-                <option value="3">Rombel 3</option>
-                <option value="4">Rombel 4</option>
-                <option value="5">Rombel 5</option>
-                <option value="6">Rombel 6</option>
-                <option value="7">Rombel 7</option>
-                <option value="8">Rombel 8</option>
-                <option value="9">Rombel 9</option>
-                <option value="10">Rombel 10</option>
-                <option value="11">Rombel 11</option>
-                <option value="12">Rombel 12</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Kategori Pemilihan Wajib vs Tingkat Lanjut (Untuk Kelas XI & XII) -->
-          <div id="kategori-container" style="display: none; margin-bottom: 20px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 14px 18px;">
-            <label style="font-weight: 700; color: #166534; display: block; margin-bottom: 8px; font-size: 0.95rem;">
-              Pilih Kategori Mata Pelajaran Bahasa Inggris <span style="color:red;">*</span>
-            </label>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-              <label id="lbl-kat-wajib" class="kategori-card" onclick="selectKategori('wajib')">
-                <input type="radio" name="kategori_mapel" id="kat-wajib" value="wajib" style="transform: scale(1.3); cursor: pointer;" />
-                <div>
-                  <div style="font-weight: 700; color: #1e40af; font-size: 0.95rem;">📘 Bahasa Inggris Wajib</div>
-                  <div style="font-size: 0.8rem; color: #64748b;">Mata pelajaran umum / reguler</div>
-                </div>
-              </label>
-
-              <label id="lbl-kat-tl" class="kategori-card" onclick="selectKategori('tl')">
-                <input type="radio" name="kategori_mapel" id="kat-tl" value="tl" style="transform: scale(1.3); cursor: pointer;" />
-                <div>
-                  <div style="font-weight: 700; color: #6b21a8; font-size: 0.95rem;">✨ Bahasa Inggris Tingkat Lanjut</div>
-                  <div style="font-size: 0.8rem; color: #64748b;">Mata pelajaran peminatan / pilihan</div>
-                </div>
-              </label>
-            </div>
-            <div style="font-size: 0.82rem; color: #15803d; margin-top: 8px;">
-              ℹ️ <em>Pilih kategori yang sesuai dengan mata pelajaran yang Anda tempuh semester ini.</em>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="input-presensi" style="font-weight: 700; color: var(--primary-navy);">
-                Nomor Presensi <span style="color:red;">*</span>
-              </label>
-              <input type="text" id="input-presensi" class="form-control" placeholder="Contoh: 7 (Bukan 07)" maxlength="2" required oninput="validatePresensi(this)" style="padding: 10px 12px; font-size: 0.95rem;">
-              <div class="hint" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Isi angka 1 s.d. 36 tanpa angka nol di depannya.</div>
-            </div>
-
-            <div class="form-group">
-              <label for="input-nama" style="font-weight: 700; color: var(--primary-navy);">
-                Nama Lengkap Siswa <span style="color:red;">*</span>
-              </label>
-              <input type="text" id="input-nama" class="form-control" placeholder="Nama lengkap sesuai daftar presensi" required style="padding: 10px 12px; font-size: 0.95rem;">
-            </div>
-          </div>
-
-          <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 12px;">
-            <button type="button" onclick="submitPortalForm('ASAS')" class="btn btn-primary btn-block" style="padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.25); cursor: pointer;">
-              <span>📕</span> Masuk Latihan ASAS Gasal (Asesmen Sumatif Akhir Semester Gasal) ➔
-            </button>
-            <button type="button" onclick="submitPortalForm('ASTS')" class="btn btn-block" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25); cursor: pointer;">
-              <span>📘</span> Masuk ASTS Gasal (Asesmen Sumatif Tengah Semester Gasal) ➔
-            </button>
-            <button type="button" onclick="submitPortalForm('REMEDIAL_ASAS')" class="btn btn-block" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(71, 85, 105, 0.25); cursor: pointer;">
-              <span>⛔</span> Remedial ASAS Gasal 2026/2027 (Sudah Ditutup) ➔
-            </button>
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px;">
             <a href="nilai-rapor.html" class="btn btn-block" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.25); text-decoration: none; cursor: pointer;">
               <span>📊</span> Cek Nilai Rapor Prediksi Semester Gasal 2026/2027 ➔
+            </a>
+            <a href="masuk-remedial.html" class="btn btn-block" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(71, 85, 105, 0.25); text-decoration: none; cursor: pointer;">
+              <span>⛔</span> Remedial ASAS Gasal 2026/2027 (Sudah Ditutup) ➔
             </a>
           </div>
 
@@ -176,7 +88,6 @@
               📋 Buka Halaman Kisi-Kisi Materi Asesmen Lengkap (X, XI, XII) ➔
             </a>
           </div>
-        </form>
       </div>
     </section>
   </main>
