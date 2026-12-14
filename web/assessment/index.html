@@ -53,28 +53,6 @@
       </nav>
     </div>
   </div>
-  <header>
-    <div class="header-container">
-      <div class="school-brand">
-        <div class="school-logo-badge">S1B</div>
-        <div class="brand-text">
-          <h1>SMA NEGERI 1 BAE KUDUS (SABAKU)</h1>
-          <p>English Assessment — Semester Gasal TP 2026/2027</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <a href="kisi-kisi.html" class="btn btn-outline" style="color: white; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; padding: 6px 14px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-          📋 Kisi-Kisi Materi
-        </a>
-        <a href="nilai-rapor.html" class="btn btn-outline" style="color: white; border: 1px solid rgba(255,255,255,0.4); background: rgba(217, 119, 6, 0.85); text-decoration: none; padding: 6px 14px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-          📊 Info Nilai Rapor Prediksi
-        </a>
-        <span class="badge-mode practice" style="color: white; border: 1px solid rgba(255,255,255,0.4); padding: 6px 14px; font-size: 0.85rem;">
-          English Assessment
-        </span>
-      </div>
-    </div>
-  </header>
 
   <!-- Main Container -->
   <main>
@@ -100,44 +78,40 @@
             </div>
           </div>
           <div id="login-error" style="display:none; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:8px 12px; border-radius:6px; font-size:0.88rem; margin-bottom:10px;"></div>
-          <button type="submit" id="login-btn" class="btn btn-primary btn-block" style="padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+          <button type="submit" id="login-btn" class="btn btn-block" style="background:#1e40af; color:#ffffff; border:1.5px solid #1e40af; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; cursor:pointer; width:100%;">
             🔐 Masuk dengan Akun Siswa
           </button>
         </form>
 
-        <div id="student-logged-in" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; padding:14px 16px; margin-bottom:16px;">
+        <div id="student-logged-in" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:14px 16px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
               <div style="font-weight:700; color:#166534; font-size:1rem;" id="disp-nama">-</div>
               <div style="font-size:0.86rem; color:#15803d;" id="disp-detail">-</div>
             </div>
-            <button type="button" onclick="logoutStudent()" style="background:#ffffff; border:1px solid #cbd5e1; color:#334155; padding:6px 12px; border-radius:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">Ganti Akun</button>
+            <button type="button" onclick="logoutStudent()" style="background:#ffffff; border:1px solid #cbd5e1; color:#334155; padding:6px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer;">Ganti Akun</button>
           </div>
           <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
-            <button type="button" onclick="goToAssessment('ASAS')" class="btn btn-primary btn-block" style="padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+            <button type="button" onclick="goToAssessment('ASAS')" class="btn btn-block" style="background:#1e40af; color:#ffffff; border:1.5px solid #1e40af; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; cursor:pointer; width:100%;">
               📕 Masuk Latihan ASAS Gasal ➔
             </button>
-            <button type="button" onclick="goToAssessment('ASTS')" class="btn btn-block" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; padding: 12px 16px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+            <button type="button" onclick="goToAssessment('ASTS')" class="btn btn-block" style="background:#047857; color:#ffffff; border:1.5px solid #047857; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; cursor:pointer; width:100%;">
               📘 Masuk ASTS Gasal ➔
             </button>
           </div>
         </div>
 
-        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px;">
-            <a href="nilai-rapor.html" class="btn btn-block" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.25); text-decoration: none; cursor: pointer;">
-              <span>📊</span> Cek Nilai Rapor Prediksi Semester Gasal 2026/2027 ➔
-            </a>
-            <a href="masuk-remedial.html" class="btn btn-block" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(71, 85, 105, 0.25); text-decoration: none; cursor: pointer;">
-              <span>⛔</span> Remedial ASAS Gasal 2026/2027 (Sudah Ditutup) ➔
-            </a>
-          </div>
-
-          <!-- Link Kisi-Kisi Materi Lengkap -->
-          <div style="text-align: center; margin-top: 16px;">
-            <a href="kisi-kisi.html" style="font-size: 0.92rem; font-weight: 700; color: #2563eb; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px;">
-              📋 Buka Halaman Kisi-Kisi Materi Asesmen Lengkap (X, XI, XII) ➔
-            </a>
-          </div>
+        <div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">
+          <a href="nilai-rapor.html" style="background:#eff6ff; color:#1e40af; border:1.5px solid #bfdbfe; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; box-sizing:border-box; width:100%;">
+            <span>📊</span> Cek Nilai Rapor Prediksi Semester Gasal 2026/2027 ➔
+          </a>
+          <a href="kisi-kisi.html" style="background:#ffffff; color:#1e293b; border:1.5px solid #cbd5e1; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; box-sizing:border-box; width:100%;">
+            <span>📋</span> Buka Halaman Kisi-Kisi Materi Asesmen Lengkap (X, XI, XII) ➔
+          </a>
+          <a href="masuk-remedial.html" style="background:#f8fafc; color:#64748b; border:1.5px solid #e2e8f0; padding:13px 18px; font-size:0.96rem; font-weight:600; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; box-sizing:border-box; width:100%;">
+            <span>⛔</span> Remedial ASAS Gasal 2026/2027 (Sudah Ditutup) ➔
+          </a>
+        </div>
       </div>
     </section>
   </main>
