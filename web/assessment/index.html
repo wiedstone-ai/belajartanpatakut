@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Masuk Asesmen Bahasa Inggris — SMAN 1 Bae Kudus</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .kategori-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #1e293b;
+      background: #ffffff;
+      padding: 12px 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      flex: 1;
+      min-width: 220px;
+    }
+    .kategori-card:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .kategori-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .kategori-card.selected-tl {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="school-brand">
+        <div class="school-logo-badge">S1B</div>
+        <div class="brand-text">
+          <h1>SMA NEGERI 1 BAE KUDUS (SABAKU)</h1>
+          <p>Portal Asesmen Bahasa Inggris — Semester Gasal TP 2026/2027</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="kisi-kisi.html" class="btn btn-outline" style="color: white; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; padding: 6px 14px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+          📋 Kisi-Kisi Materi
+        </a>
+        <a href="nilai-rapor.html" class="btn btn-outline" style="color: white; border: 1px solid rgba(255,255,255,0.4); background: rgba(217, 119, 6, 0.85); text-decoration: none; padding: 6px 14px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+          📊 Info Nilai Rapor Prediksi
+        </a>
+        <span class="badge-mode practice" style="color: white; border: 1px solid rgba(255,255,255,0.4); padding: 6px 14px; font-size: 0.85rem;">
+          Portal Siswa Sabaku
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+    <section id="identity-screen">
+      <div class="card" style="max-width: 680px; margin: 30px auto; padding: 32px 28px;">
+        <div class="identity-header" style="text-align: center; margin-bottom: 24px;">
+          <h2 style="color: var(--primary-navy); font-size: 1.5rem; margin-bottom: 6px;">Identitas Peserta Didik</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Silakan lengkapi data identitas Anda di bawah ini untuk masuk ke ruang asesmen:
+          </p>
+          <div style="margin-top: 12px; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; font-weight: 600;">
+            ℹ️ Keterangan Akses: Murid dapat mengakses asesmen dengan <strong>username</strong> dan <strong>password</strong> berformat <code>rombel-nomor presensi</code> (contoh: <code>x-e-5-1</code> untuk rombel X-E5 nomor presensi 1).
+          </div>
+        </div>
+
+        <form id="student-portal-form" onsubmit="event.preventDefault()">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-tingkat" style="font-weight: 700; color: var(--primary-navy);">
+                Pilih Tingkat Kelas <span style="color:red;">*</span>
+              </label>
+              <select id="input-tingkat" class="form-control" required onchange="handleTingkatChange()" style="padding: 10px 12px; font-size: 0.95rem;">
+                <option value="">-- Pilih Tingkat Kelas --</option>
+                <option value="X">Kelas X (Fase E)</option>
+                <option value="XI">Kelas XI (Fase F)</option>
+                <option value="XII">Kelas XII (Fase F)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-rombel" style="font-weight: 700; color: var(--primary-navy);">
+                Rombel (Rombongan Belajar) <span style="color:red;">*</span>
+              </label>
+              <select id="input-rombel" class="form-control" required style="padding: 10px 12px; font-size: 0.95rem;">
+                <option value="">-- Pilih Rombel (1 s.d. 12) --</option>
+                <option value="1">Rombel 1</option>
+                <option value="2">Rombel 2</option>
+                <option value="3">Rombel 3</option>
+                <option value="4">Rombel 4</option>
+                <option value="5">Rombel 5</option>
+                <option value="6">Rombel 6</option>
+                <option value="7">Rombel 7</option>
+                <option value="8">Rombel 8</option>
+                <option value="9">Rombel 9</option>
+                <option value="10">Rombel 10</option>
+                <option value="11">Rombel 11</option>
+                <option value="12">Rombel 12</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Kategori Pemilihan Wajib vs Tingkat Lanjut (Untuk Kelas XI & XII) -->
+          <div id="kategori-container" style="display: none; margin-bottom: 20px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 14px 18px;">
+            <label style="font-weight: 700; color: #166534; display: block; margin-bottom: 8px; font-size: 0.95rem;">
+              Pilih Kategori Mata Pelajaran Bahasa Inggris <span style="color:red;">*</span>
+            </label>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <label id="lbl-kat-wajib" class="kategori-card" onclick="selectKategori('wajib')">
+                <input type="radio" name="kategori_mapel" id="kat-wajib" value="wajib" style="transform: scale(1.3); cursor: pointer;" />
+                <div>
+                  <div style="font-weight: 700; color: #1e40af; font-size: 0.95rem;">📘 Bahasa Inggris Wajib</div>
+                  <div style="font-size: 0.8rem; color: #64748b;">Mata pelajaran umum / reguler</div>
+                </div>
+              </label>
+
+              <label id="lbl-kat-tl" class="kategori-card" onclick="selectKategori('tl')">
+                <input type="radio" name="kategori_mapel" id="kat-tl" value="tl" style="transform: scale(1.3); cursor: pointer;" />
+                <div>
+                  <div style="font-weight: 700; color: #6b21a8; font-size: 0.95rem;">✨ Bahasa Inggris Tingkat Lanjut</div>
+                  <div style="font-size: 0.8rem; color: #64748b;">Mata pelajaran peminatan / pilihan</div>
+                </div>
+              </label>
+            </div>
+            <div style="font-size: 0.82rem; color: #15803d; margin-top: 8px;">
+              ℹ️ <em>Pilih kategori yang sesuai dengan mata pelajaran yang Anda tempuh semester ini.</em>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-presensi" style="font-weight: 700; color: var(--primary-navy);">
+                Nomor Presensi <span style="color:red;">*</span>
+              </label>
+              <input type="text" id="input-presensi" class="form-control" placeholder="Contoh: 7 (Bukan 07)" maxlength="2" required oninput="validatePresensi(this)" style="padding: 10px 12px; font-size: 0.95rem;">
+              <div class="hint" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Isi angka 1 s.d. 36 tanpa angka nol di depannya.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="input-nama" style="font-weight: 700; color: var(--primary-navy);">
+                Nama Lengkap Siswa <span style="color:red;">*</span>
+              </label>
+              <input type="text" id="input-nama" class="form-control" placeholder="Nama lengkap sesuai daftar presensi" required style="padding: 10px 12px; font-size: 0.95rem;">
+            </div>
+          </div>
+
+          <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 12px;">
+            <button type="button" onclick="submitPortalForm('ASAS')" class="btn btn-primary btn-block" style="padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.25); cursor: pointer;">
+              <span>📕</span> Masuk Latihan ASAS Gasal (Asesmen Sumatif Akhir Semester Gasal) ➔
+            </button>
+            <button type="button" onclick="submitPortalForm('ASTS')" class="btn btn-block" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25); cursor: pointer;">
+              <span>📘</span> Masuk ASTS Gasal (Asesmen Sumatif Tengah Semester Gasal) ➔
+            </button>
+            <button type="button" onclick="submitPortalForm('REMEDIAL_ASAS')" class="btn btn-block" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(71, 85, 105, 0.25); cursor: pointer;">
+              <span>⛔</span> Remedial ASAS Gasal 2026/2027 (Sudah Ditutup) ➔
+            </button>
+            <a href="nilai-rapor.html" class="btn btn-block" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; border: none; padding: 14px 18px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.25); text-decoration: none; cursor: pointer;">
+              <span>📊</span> Cek Nilai Rapor Prediksi Semester Gasal 2026/2027 ➔
+            </a>
+          </div>
+
+          <!-- Link Kisi-Kisi Materi Lengkap -->
+          <div style="text-align: center; margin-top: 16px;">
+            <a href="kisi-kisi.html" style="font-size: 0.92rem; font-weight: 700; color: #2563eb; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px;">
+              📋 Buka Halaman Kisi-Kisi Materi Asesmen Lengkap (X, XI, XII) ➔
+            </a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div style="max-width: 900px; margin: 0 auto; line-height: 1.6; text-align: center;">
+      <p><strong>SMA Negeri 1 Bae Kudus (Sabaku)</strong> — Unggul, Berkarakter, Berwawasan Global</p>
+      <p style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
+        Sistem Asesmen Bahasa Inggris Terpadu Kurikulum Merdeka Tahun Pelajaran 2026/2027.
+      </p>
+      <p style="font-size: 0.75rem; margin-top: 8px;">
+        <a href="pass.html" style="color: rgba(255,255,255,0.35); text-decoration: none;">⚙️ Akses Pengaturan Password ASTS (Khusus Guru/Pengawas)</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    function validatePresensi(input) {
+      let val = input.value.replace(/\D/g, '');
+      if (val.startsWith('0')) {
+        val = val.replace(/^0+/, '');
+      }
+      let num = parseInt(val, 10);
+      if (num > 36) val = '36';
+      input.value = val;
+    }
+
+    function handleTingkatChange() {
+      const tingkat = document.getElementById('input-tingkat').value;
+      const katBox = document.getElementById('kategori-container');
+      if (tingkat === 'XI' || tingkat === 'XII') {
+        katBox.style.display = 'block';
+      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sabaku_remedial_progress_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (err) {}
+        window.location.href = 'masuk-remedial.html';
+      } else {
+        katBox.style.display = 'none';
+        document.getElementById('kat-wajib').checked = false;
+        document.getElementById('kat-tl').checked = false;
+        updateKategoriCardsUI();
+      }
+    }
+
+    function selectKategori(val) {
+      if (val === 'wajib') {
+        document.getElementById('kat-wajib').checked = true;
+      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sabaku_remedial_progress_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (err) {}
+        window.location.href = 'masuk-remedial.html';
+      } else {
+        document.getElementById('kat-tl').checked = true;
+      }
+      updateKategoriCardsUI();
+    }
+
+    function updateKategoriCardsUI() {
+      const isWajib = document.getElementById('kat-wajib').checked;
+      const isTL = document.getElementById('kat-tl').checked;
+
+      const cardWajib = document.getElementById('lbl-kat-wajib');
+      const cardTL = document.getElementById('lbl-kat-tl');
+
+      cardWajib.className = 'kategori-card' + (isWajib ? ' selected' : '');
+      cardTL.className = 'kategori-card' + (isTL ? ' selected-tl' : '');
+    }
+
+    function submitPortalForm(jenisAsesmen) {
+      const tingkatRaw = document.getElementById('input-tingkat').value;
+      const rombel = document.getElementById('input-rombel').value;
+      const presensi = document.getElementById('input-presensi').value.trim();
+      const nama = document.getElementById('input-nama').value.trim();
+
+      if (!tingkatRaw || !rombel || !presensi || !nama) {
+        alert('Harap lengkapi seluruh kolom identitas peserta (Tingkat Kelas, Rombel, Nomor Presensi, dan Nama Lengkap)!');
+        return;
+      }
+
+      let finalTingkatCode = '';
+
+      if (tingkatRaw === 'X') {
+        finalTingkatCode = 'X-E';
+      } else if (tingkatRaw === 'XI') {
+        const isWajib = document.getElementById('kat-wajib').checked;
+        const isTL = document.getElementById('kat-tl').checked;
+        if (!isWajib && !isTL) {
+          alert('Untuk Kelas XI, Anda harus memilih kategori mata pelajaran:\n• Bahasa Inggris Wajib atau\n• Bahasa Inggris Tingkat Lanjut!');
+          document.getElementById('kategori-container').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        finalTingkatCode = isTL ? 'XI-TL' : 'XI-F';
+      } else if (tingkatRaw === 'XII') {
+        const isWajib = document.getElementById('kat-wajib').checked;
+        const isTL = document.getElementById('kat-tl').checked;
+        if (!isWajib && !isTL) {
+          alert('Untuk Kelas XII, Anda harus memilih kategori mata pelajaran:\n• Bahasa Inggris Wajib atau\n• Bahasa Inggris Tingkat Lanjut!');
+          document.getElementById('kategori-container').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        finalTingkatCode = isTL ? 'XII-TL' : 'XII-F';
+      }
+
+      const pNum = parseInt(presensi, 10);
+      if (isNaN(pNum) || pNum < 1 || pNum > 36) {
+        alert('Nomor presensi harus berupa angka antara 1 sampai 36 (tanpa angka nol di depannya)!');
+        return;
+      }
+
+      // Simpan Identitas Siswa ke LocalStorage
+      const studentData = {
+        tingkat: finalTingkatCode,
+        rombel,
+        presensi,
+        nama,
+        jenisAsesmen: jenisAsesmen,
+        mode: (jenisAsesmen === 'ASAS') ? 'practice' : 'exam',
+        loginTime: Date.now()
+      };
+      localStorage.setItem('sabaku_current_student', JSON.stringify(studentData));
+
+      // Arahkan ke instrumen latihan/asesmen sesuai jenis asesmen dan tingkat kelas
+      if (jenisAsesmen === 'ASAS') {
+        // Latihan ASAS: Akses Bebas Langsung Masuk ke Ujian yang Sesuai
+        if (finalTingkatCode === 'XI-TL') {
+          window.location.href = 'kelas-xi-tl-asas.html';
+        } else if (finalTingkatCode === 'XI-F') {
+          window.location.href = 'kelas-xi-asas.html';
+        } else if (finalTingkatCode === 'XII-TL') {
+          window.location.href = 'kelas-xii-tl-asas.html';
+        } else if (finalTingkatCode === 'XII-F') {
+          window.location.href = 'kelas-xii-asas.html';
+        } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sabaku_remedial_progress_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (err) {}
+        window.location.href = 'masuk-remedial.html';
+      } else {
+          window.location.href = 'kelas-x-asas.html';
+        }
+      } else if (jenisAsesmen === 'REMEDIAL_ASAS') {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sabaku_remedial_progress_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (err) {}
+        window.location.href = 'masuk-remedial.html';
+      } else {
+        // Mode ASTS Real: Hapus cache jawaban ASTS lama agar peserta wajib mengisi ulang dari awal
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('sabaku_asts_progress_')) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (err) {}
+        // Menuju Verifikasi Password Pengawas (masuk-asts.html)
+        window.location.href = 'masuk-asts.html';
+      }
+    }
+
+    // Isi otomatis identitas jika sebelumnya sudah pernah mengisi pada peramban ini
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const prev = JSON.parse(localStorage.getItem('sabaku_current_student') || '{}');
+        if (prev.nama) document.getElementById('input-nama').value = prev.nama;
+        if (prev.rombel) document.getElementById('input-rombel').value = prev.rombel;
+        if (prev.presensi) document.getElementById('input-presensi').value = prev.presensi;
+
+        if (prev.tingkat) {
+          if (prev.tingkat === 'X-E') {
+            document.getElementById('input-tingkat').value = 'X';
+          } else if (prev.tingkat === 'XI-F') {
+            document.getElementById('input-tingkat').value = 'XI';
+            handleTingkatChange();
+            selectKategori('wajib');
+          } else if (prev.tingkat === 'XI-TL') {
+            document.getElementById('input-tingkat').value = 'XI';
+            handleTingkatChange();
+            selectKategori('tl');
+          } else if (prev.tingkat === 'XII-F') {
+            document.getElementById('input-tingkat').value = 'XII';
+            handleTingkatChange();
+            selectKategori('wajib');
+          } else if (prev.tingkat === 'XII-TL') {
+            document.getElementById('input-tingkat').value = 'XII';
+            handleTingkatChange();
+            selectKategori('tl');
+          }
+        }
+      } catch (err) {
+        console.warn('Session autofill error:', err);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asesmen Sumatif Tengah Semester Gasal (ASTS) Bahasa Inggris Tingkat Lanjut Kelas XI — SMAN 1 Bae Kudus</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="header-container">
+      <div class="school-brand">
+        <div class="school-logo-badge">S1B</div>
+        <div class="brand-text">
+          <h1>SMA NEGERI 1 BAE KUDUS (SABAKU)</h1>
+          <p>Asesmen Sumatif Tengah Semester Gasal (ASTS) &amp; Latihan — <strong>Tingkat XI (Fase F — Tingkat Lanjut)</strong></p>
+        </div>
+      </div>
+      <div class="header-actions" id="header-actions" style="display: flex;">
+        <span class="badge-mode" id="nav-mode-badge">Mode Latihan</span>
+        <div class="timer-box" id="timer-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span id="timer-display">90:00</span>
+        </div>
+        <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.4);" onclick="openSettingsModal()">⚙️ Database</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+    <section id="test-screen">
+      <!-- Clean Exam Status Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); padding: 12px 18px; margin-bottom: 20px; box-shadow: var(--shadow-sm); flex-wrap: wrap; gap: 12px;">
+        <div style="font-size: 0.92rem; color: var(--text-dark); display: flex; align-items: center; gap: 10px;">
+          <span style="background: #ecfdf5; color: #047857; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.5px;">ASESMEN RESMI ASTS GASAL</span>
+          <span><strong>Kelas XI (Fase F) — Bahasa Inggris Tingkat Lanjut</strong> — 40 Butir Soal Standar TKA (Waktu: 90 Menit).</span>
+        </div>
+        <div>
+          <a href="index.html" onclick="return confirm('Apakah Anda yakin ingin keluar ke Portal Masuk?\nJawaban Anda saat ini tetap tersimpan secara aman di peramban ini.')" style="font-size: 0.85rem; font-weight: 700; color: #475569; text-decoration: none; padding: 6px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+            🏠 Kembali ke Portal
+          </a>
+        </div>
+      </div>
+      <div class="exam-layout">
+        <!-- Left: Question & Stimulus View -->
+        <div class="question-container">
+          <div class="card" id="question-card" style="padding: 24px;">
+            <div class="question-header">
+              <div class="q-meta">
+                <span class="q-number" id="q-number-badge">Soal No. 1 dari 40</span>
+                <span class="q-type" id="q-type-badge">Listening Section</span>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="autosave-pill" id="autosave-indicator">💾 Tersimpan Otomatis</span>
+                <button class="btn btn-outline" id="btn-flag-q" onclick="toggleFlagQuestion()" style="padding: 6px 12px; font-size: 0.85rem;">
+                  🟡 Ragu-ragu
+                </button>
+              </div>
+            </div>
+
+            <!-- Listening Audio Player Card -->
+            <div class="audio-player-card" id="listening-container" style="display: none;">
+              <div class="audio-controls">
+                <button class="btn-audio" id="btn-play-audio" onclick="playQuestionAudio()">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span id="play-text">Putar Audio</span>
+                </button>
+                <button class="btn-audio-speed" onclick="toggleAudioSpeed()" title="Ubah kecepatan audio">
+                  ⚡ <span id="speed-text">1.0x</span>
+                </button>
+                <span class="audio-status" id="audio-status-text">Klik 'Putar Audio' untuk mendengarkan rekaman penutur asli.</span>
+              </div>
+            </div>
+
+            <!-- Stimulus Reading / Context Box -->
+            <div class="stimulus-card" id="stimulus-container" style="display: none;">
+              <div class="stimulus-title" id="stimulus-title">Teks Stimulus</div>
+              <div class="stimulus-content" id="stimulus-body"></div>
+              <div class="source-citation" id="stimulus-source"></div>
+            </div>
+
+            <!-- Question Prompt -->
+            <div class="question-prompt" id="question-prompt-text">
+              Pertanyaan soal akan dimuat di sini...
+            </div>
+
+            <!-- Interactive Options Container -->
+            <div id="options-container">
+              <!-- Injected via JS -->
+            </div>
+
+            <!-- Explanation Box (Appears in Practice Mode or Review) -->
+            <div class="explanation-card" id="question-explanation-box" style="display: none;">
+              <h4>💡 Kunci Jawaban &amp; Pembahasan Soal</h4>
+              <div id="explanation-text" style="line-height: 1.6; margin-top: 8px;"></div>
+              <div id="explanation-meta-text" style="margin-top: 10px; font-size: 0.85rem; color: #047857;"></div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+            <div class="question-nav-bottom">
+              <button class="btn btn-outline" id="btn-prev-q" onclick="navigateQuestion(-1)">
+                ⬅️ Sebelumnya
+              </button>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="window.location.href='index.html'" style="color: #64748b; border-color: #cbd5e1;">
+                  🔄 Ganti Identitas
+                </button>
+                <button class="btn btn-primary" id="btn-next-q" onclick="navigateQuestion(1)">
+                  Selanjutnya ➡️
+                </button>
+                <button class="btn btn-success" id="btn-submit-test" onclick="confirmSubmitTest()" style="display: none; background-color: var(--accent-green);">
+                  Selesai &amp; Kumpulkan Tes ✅
+                </button>
+              </div>
+            </div>
+          </div> <!-- Close #question-card -->
+        </div>
+
+        <!-- Right: Navigator & Student Summary -->
+        <aside class="sidebar-panel">
+          <div class="card" style="padding: 18px;">
+            <div style="border-bottom: 1px solid var(--border-light); padding-bottom: 12px; margin-bottom: 14px;">
+              <div style="font-weight: 700; color: var(--primary-navy); font-size: 1.05rem;" id="side-student-name">Nama Peserta</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 3px;" id="side-student-meta">Kelas XI Tingkat Lanjut | Rombel 1 | Presensi 1</div>
+              <div id="side-last-saved" style="font-size: 0.75rem; color: #15803d; margin-top: 5px; font-weight: 600;">💾 Autosave aktif</div>
+            </div>
+
+            <div class="nav-grid-header">
+              <span style="font-weight: 700;">Nomor Soal (1–40)</span>
+              <span style="font-size: 0.75rem; color: #854d0e; background: #fef08a; padding: 2px 6px; border-radius: 4px; font-weight: 600;">🟡 = Ragu</span>
+            </div>
+
+            <!-- 5 Columns Grid of Numbers (Kotak-kotak 1-40) -->
+            <div class="q-grid question-grid" id="question-navigator-grid">
+              <!-- 40 Buttons Generated via JS -->
+            </div>
+
+            <div class="legend-box" style="margin-top: 16px;">
+              <div class="legend-item">
+                <div class="legend-color" style="background-color: var(--royal-blue);"></div>
+                <span>Sudah Dijawab</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color" style="background-color: #fef08a; border: 1px solid #eab308;"></div>
+                <span>Ragu-ragu</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffffff; border: 1.5px solid var(--border-light);"></div>
+                <span>Belum Dijawab</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-success btn-block" style="margin-top: 18px; padding: 12px; font-weight: 700; background-color: var(--accent-green);" onclick="confirmSubmitTest()">
+              Kumpulkan Jawaban ✅
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="result-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Hasil ASTS Gasal: Bahasa Inggris Tingkat Lanjut Kelas XI (Fase F - TL)</h3>
+      </div>
+      <div class="score-display">
+        <div class="score-circle tuntas" id="result-score-circle">
+          <div class="score-number" id="result-score-val">85</div>
+          <div class="score-label">Skor Akhir</div>
+        </div>
+        <div class="kktp-status" id="result-status-text">STATUS: TUNTAS KKTP (≥ 75)</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val" id="stat-correct" style="color: var(--accent-green);">34</div>
+          <div class="lbl">Jawaban Benar</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-wrong" style="color: var(--accent-red);">6</div>
+          <div class="lbl">Jawaban Salah</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-accuracy" style="color: var(--royal-blue);">85%</div>
+          <div class="lbl">Akurasi Nilai</div>
+        </div>
+      </div>
+
+      <div class="cloud-status" id="cloud-status-text">
+        Nilai Anda telah berhasil tercatat di sistem penilaian sekolah.
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button class="btn btn-primary btn-block" onclick="reviewAllAnswers()" style="flex: 1;">
+          🔍 Lihat Pembahasan Lengkap
+        </button>
+        <button class="btn btn-outline btn-block" onclick="downloadResultCSV()" style="flex: 1; border-color: #10b981; color: #047857; font-weight: 700;">
+          📥 Unduh Rekap Nilai CSV
+        </button>
+        <button class="btn btn-outline btn-block" onclick="restartTest()" style="flex: 1;">
+          🔄 Ulangi Pengerjaan Tes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Pengaturan Integrasi Google Sheets</h3>
+        <button class="btn-close-modal" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+        URL Google Apps Script Web App untuk merekap nilai ke Spreadsheet:
+      </p>
+      <input type="text" id="input-gs-url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="hint" style="margin-top: 8px;">
+        🔒 Basis data tersambung langsung dan terenkripsi ke server rekapitulasi sekolah.
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="btn btn-outline btn-block" onclick="closeSettingsModal()">Batal</button>
+        <button class="btn btn-primary btn-block" onclick="saveSettings()">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Identity Prompt Modal if student enters directly -->
+  <div class="modal-backdrop" id="identity-prompt-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Lengkapi Identitas Siswa Kelas XI Tingkat Lanjut</h3>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+        Silakan isi data Anda untuk memulai asesmen:
+      </p>
+      <form onsubmit="handleDirectIdentitySubmit(event)">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label>Nama Lengkap Siswa <span style="color:red;">*</span></label>
+          <input type="text" id="direct-nama" class="form-control" required placeholder="Nama lengkap">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Rombel <span style="color:red;">*</span></label>
+            <select id="direct-rombel" class="form-control" required>
+              <option value="1">Rombel 1</option>
+              <option value="2">Rombel 2</option>
+              <option value="3">Rombel 3</option>
+              <option value="4">Rombel 4</option>
+              <option value="5">Rombel 5</option>
+              <option value="6">Rombel 6</option>
+              <option value="7">Rombel 7</option>
+              <option value="8">Rombel 8</option>
+              <option value="9">Rombel 9</option>
+              <option value="10">Rombel 10</option>
+              <option value="11">Rombel 11</option>
+              <option value="12">Rombel 12</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>No. Presensi (1–36) <span style="color:red;">*</span></label>
+            <input type="text" id="direct-presensi" class="form-control" required placeholder="7" maxlength="2" oninput="validateDirectPresensi(this)">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 10px;">
+          <label>Mode Pengerjaan <span style="color:red;">*</span></label>
+          <select id="direct-mode" class="form-control">
+            <option value="practice">🎯 Mode Latihan Mandiri</option>
+            <option value="exam">📝 Mode Asesmen Resmi (ASAS)</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 18px; padding: 12px;">
+          Mulai Mengerjakan Soal Tingkat Lanjut ➔
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="kelas-xi-tl-asts.js"></script>
+  <!-- Live Proctoring & Anti-Cheat Engine -->
+  <script src="proctoring.js"></script>
+</body>
+</html>

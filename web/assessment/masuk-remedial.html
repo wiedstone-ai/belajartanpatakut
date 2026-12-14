@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifikasi Token Remedial ASAS Gasal — SMAN 1 Bae Kudus</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-card {
+      max-width: 580px;
+      margin: 36px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      border: 1.5px solid #e2e8f0;
+      padding: 32px 28px;
+    }
+    .student-badge-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .password-field {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      padding: 12px;
+      text-transform: uppercase;
+      border: 2px solid #dc2626;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .password-field:focus {
+      border-color: #991b1b;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+      outline: none;
+    }
+    .status-msg {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header style="background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);">
+    <div class="header-container">
+      <div class="school-brand">
+        <div class="school-logo-badge">S1B</div>
+        <div class="brand-text">
+          <h1>SMA NEGERI 1 BAE KUDUS (SABAKU)</h1>
+          <p>Portal Remedial ASAS Gasal — Semester Gasal TP 2026/2027</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-mode exam" style="background: #b91c1c; color: white; border-color: rgba(255,255,255,0.4);">Ruang Remedial ASAS</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="auth-card">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 2.8rem; margin-bottom: 6px;">⛔</div>
+        <h2 style="color: #991b1b; font-size: 1.45rem; margin-bottom: 8px;">
+          Remedial ASAS Gasal Sudah Ditutup
+        </h2>
+        <div style="background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; border-radius: 10px; padding: 14px 16px; font-size: 0.92rem; line-height: 1.55; margin-bottom: 16px;">
+          Pelaksanaan <strong>Remedial ASAS Gasal 2026/2027</strong> telah resmi <strong>ditutup</strong>.<br>
+          Silakan cek hasil akhir Anda pada halaman <strong>Info Nilai Rapor Prediksi</strong> atau hubungi guru pengampu.
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="nilai-rapor.html" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; font-weight: 700; text-decoration: none; text-align: center; background: linear-gradient(135deg, #d97706 0%, #b45309 100%); border: none; color: white; border-radius: 8px;">
+            📊 Cek Nilai Rapor Prediksi ➔
+          </a>
+          <a href="index.html" class="btn btn-outline btn-block" style="padding: 10px; font-size: 0.9rem; text-align: center; text-decoration: none; color: #64748b; border-color: #cbd5e1;">
+            ⬅️ Kembali ke Portal Utama
+          </a>
+        </div>
+      </div>
+
+      <div class="student-badge-box" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Peserta Remedial ASAS</span>
+          <span style="font-size: 0.8rem; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-weight: 700;" id="view-tingkat">Memuat...</span>
+        </div>
+        <div style="font-size: 1.15rem; font-weight: 700; color: var(--primary-navy); margin-top: 4px;" id="view-nama">-</div>
+        <div style="font-size: 0.85rem; color: #475569;" id="view-meta">Rombel: - | Presensi: -</div>
+      </div>
+
+      <div style="display: none;">
+      <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 14px 16px; margin-bottom: 20px;">
+        <div style="font-weight: 700; color: #166534; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <svg width="20" height="20" fill="none" stroke="#166534" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span>Integritas Asesmen &amp; Kamera Pengawas</span>
+        </div>
+        <p style="font-size: 0.82rem; color: #334155; line-height: 1.45; margin-bottom: 10px;">
+          Selama remedial, <strong>kamera peramban wajib aktif</strong> dan sistem secara otomatis <strong>mencatat jika Anda berpindah tab / membuka aplikasi lain</strong> (maksimal 3x peringatan).
+        </p>
+        <div id="cam-test-area" style="display: flex; align-items: center; justify-content: space-between; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 12px; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <video id="preview-test-video" autoplay playsinline muted style="display: none; width: 60px; height: 45px; object-fit: cover; border-radius: 4px; border: 2px solid #22c55e; transform: scaleX(-1);"></video>
+            <div id="cam-status-label" style="font-size: 0.82rem; font-weight: 600; color: #64748b;">
+              Status Kamera: <span style="color: #ea580c;">Belum Diuji</span>
+            </div>
+          </div>
+          <button type="button" id="btn-test-cam" onclick="testStudentWebcam()" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem; border-color: #16a34a; color: #166534; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <span>Uji Kamera</span>
+          </button>
+        </div>
+      </div>
+
+      <form id="form-verify-pass" onsubmit="handleVerifySubmit(event)">
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label for="input-password" style="font-weight: 700; color: var(--primary-navy); display: block; margin-bottom: 8px; text-align: center;">
+            Token Remedial ASAS Gasal <span style="color:red;">*</span>
+          </label>
+          <input type="text" id="input-password" class="form-control password-field" placeholder="Contoh: REMEDIAL2026" required autocomplete="off" autofocus>
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 8px;">
+            ⚠️ Token diberikan oleh guru sebelum sesi Remedial ASAS dimulai.
+          </div>
+        </div>
+
+        <div id="status-box" class="status-msg"></div>
+
+        <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 10px;">
+          <button type="submit" id="btn-submit-pass" class="btn btn-primary btn-block" style="padding: 14px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); border: none; cursor: pointer;">
+            Verifikasi &amp; Masuk Remedial ASAS ➔
+          </button>
+          <a href="index.html" class="btn btn-outline btn-block" style="padding: 10px; font-size: 0.9rem; text-align: center; text-decoration: none; color: #64748b; border-color: #cbd5e1;">
+            ⬅️ Kembali / Ubah Data Identitas
+          </a>
+        </div>
+      </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div style="max-width: 900px; margin: 0 auto; line-height: 1.6; text-align: center;">
+      <p><strong>SMA Negeri 1 Bae Kudus (Sabaku)</strong> — Unggul, Berkarakter, Berwawasan Global</p>
+      <p style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
+        Sistem Asesmen Bahasa Inggris Terpadu Kurikulum Merdeka Tahun Pelajaran 2026/2027.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const GS_URL = "https://script.google.com/macros/s/AKfycbywtSFFn0qXg7w7yt8UHIjWPX89fTOXnE4dPDQ0YQs5-I89LrIJhgot-RwdQZ_ysknuOg/exec";
+    let currentStudent = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const raw = localStorage.getItem('sabaku_current_student');
+        if (!raw) {
+          alert('Data identitas belum diisi! Silakan isi identitas terlebih dahulu.');
+          window.location.href = 'index.html';
+          return;
+        }
+        currentStudent = JSON.parse(raw);
+        if (!currentStudent.nama || !currentStudent.tingkat) {
+          alert('Data identitas tidak lengkap! Silakan lengkapi formulir.');
+          window.location.href = 'index.html';
+          return;
+        }
+
+        document.getElementById('view-nama').innerText = currentStudent.nama;
+        document.getElementById('view-meta').innerText = 'Rombel: ' + (currentStudent.rombel || '-') + ' | Nomor Presensi: ' + (currentStudent.presensi || '-');
+
+        const tingkatMap = {
+          'X-E': 'Kelas X (Fase E — Wajib)',
+          'XI-F': 'Kelas XI (Fase F — Wajib)',
+          'XI-TL': 'Kelas XI (Fase F — Tingkat Lanjut)',
+          'XII-F': 'Kelas XII (Fase F — Wajib)',
+          'XII-TL': 'Kelas XII (Fase F — Tingkat Lanjut)'
+        };
+        document.getElementById('view-tingkat').innerText = tingkatMap[currentStudent.tingkat] || currentStudent.tingkat;
+        // Remedial ASAS sudah ditutup: jangan auto-bypass
+      } catch (err) {
+        // Tetap tampilkan halaman penutupan Remedial ASAS
+      }
+    });
+
+    async function checkRemedialBypassMode() {
+      const inputEl = document.getElementById('input-password');
+      const btnEl = document.getElementById('btn-submit-pass');
+      try {
+        const resp = await fetch(GS_URL + "?action=get_passwords&t=" + Date.now());
+        const data = await resp.json();
+        if (data && data.status === "success" && data.passwords) {
+          const remBypassRow = data.passwords['REM_BYPASS_MODE'];
+          const isRemBypass = !!(remBypassRow && remBypassRow.status === 'AKTIF' && String(remBypassRow.password || '').trim().toUpperCase() === 'ON');
+          if (isRemBypass) {
+            if (inputEl) {
+              inputEl.value = "BYPASS (OTOMATIS)";
+              inputEl.disabled = true;
+            }
+            if (btnEl) {
+              btnEl.innerText = "⚡ Masuk Otomatis (Tanpa Token)...";
+              btnEl.disabled = true;
+            }
+            showStatus('⚡ <strong>Mode Bypass Token Remedial ASAS Aktif!</strong> Membuka ruang Remedial ASAS...', true);
+            grantAccess("BYPASS (OTOMATIS)");
+          }
+        }
+      } catch (err) {
+        try {
+          if (localStorage.getItem('sabaku_rem_bypass_mode') === 'ON') {
+            if (inputEl) {
+              inputEl.value = "BYPASS (OTOMATIS)";
+              inputEl.disabled = true;
+            }
+            if (btnEl) {
+              btnEl.innerText = "⚡ Masuk Otomatis (Tanpa Token)...";
+              btnEl.disabled = true;
+            }
+            showStatus('⚡ <strong>Mode Bypass Token Remedial ASAS Aktif!</strong> Membuka ruang Remedial ASAS...', true);
+            grantAccess("BYPASS (OTOMATIS)");
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function testStudentWebcam() {
+      const videoEl = document.getElementById('preview-test-video');
+      const statusEl = document.getElementById('cam-status-label');
+      const btnEl = document.getElementById('btn-test-cam');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        videoEl.srcObject = stream;
+        videoEl.style.display = 'block';
+        statusEl.innerHTML = 'Status Kamera: <span style="color: #16a34a; font-weight: 700;">Aktif &amp; Siap ✅</span>';
+        btnEl.disabled = true;
+        btnEl.textContent = 'Kamera Siap';
+      } catch (err) {
+        statusEl.innerHTML = 'Status Kamera: <span style="color: #dc2626; font-weight: 700;">Ditolak / Tidak Terdeteksi ⚠️</span>';
+      }
+    }
+
+    function showStatus(msg, isSuccess = false) {
+      const box = document.getElementById('status-box');
+      box.style.display = 'block';
+      box.style.background = isSuccess ? '#dcfce7' : '#fee2e2';
+      box.style.color = isSuccess ? '#166534' : '#991b1b';
+      box.style.border = '1px solid ' + (isSuccess ? '#bbf7d0' : '#fecaca');
+      box.innerHTML = msg;
+    }
+
+    function grantAccess(enteredPass) {
+      const normalizedPass = String(enteredPass || "").trim().toUpperCase();
+      // Matikan stream kamera uji sebelum pindah ke halaman ujian agar kamera tidak terkunci
+      try {
+        const testVid = document.getElementById('preview-test-video');
+        if (testVid && testVid.srcObject) {
+          testVid.srcObject.getTracks().forEach(t => t.stop());
+          testVid.srcObject = null;
+        }
+      } catch (e) {}
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('sabaku_remedial_progress_')) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (err) {}
+
+      sessionStorage.setItem('sabaku_remedial_auth', JSON.stringify({
+        tingkat: currentStudent.tingkat,
+        authenticated: true,
+        password: normalizedPass,
+        loginTime: Date.now()
+      }));
+
+      try {
+        const raw = localStorage.getItem('sabaku_current_student');
+        if (raw) {
+          const studentObj = JSON.parse(raw);
+          studentObj.password = normalizedPass;
+          localStorage.setItem('sabaku_current_student', JSON.stringify(studentObj));
+        }
+      } catch (err) {}
+
+      setTimeout(() => {
+        window.location.href = 'remedial-asas.html';
+      }, 650);
+    }
+
+    function isFallbackMatch(enteredPass) {
+      const up = String(enteredPass || "").trim().toUpperCase();
+      if (up === 'REMEDIAL2026') return true;
+      try {
+        const custom = JSON.parse(localStorage.getItem('sabaku_custom_passwords') || '{}');
+        if (custom['REMEDIAL_ASAS'] && String(custom['REMEDIAL_ASAS']).trim().toUpperCase() === up) return true;
+        const remKey = 'REM_' + currentStudent.tingkat;
+        if (custom[remKey] && String(custom[remKey]).trim().toUpperCase() === up) return true;
+      } catch (err) {}
+      return false;
+    }
+
+    async function handleVerifySubmit(e) {
+      e.preventDefault();
+      const enteredPass = document.getElementById('input-password').value.trim().toUpperCase();
+      if (!enteredPass) {
+        showStatus('Token tidak boleh kosong!', false);
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-pass');
+      btn.innerText = "⏳ Sedang Memverifikasi Token...";
+      btn.disabled = true;
+      showStatus('⏳ Memeriksa keabsahan token Remedial ASAS pada server Google Sheets...', true);
+
+      try {
+        const resp = await fetch(GS_URL + "?action=get_passwords&t=" + Date.now());
+        const data = await resp.json();
+
+        if (data && data.status === "success" && data.passwords) {
+          const p = data.passwords;
+          const remRow = p['REMEDIAL_ASAS'];
+          const remTingkatRow = p['REM_' + currentStudent.tingkat];
+
+          const matchMaster = remRow && remRow.status === 'AKTIF' && String(remRow.password || '').trim().toUpperCase() === enteredPass;
+          const matchTingkat = remTingkatRow && remTingkatRow.status === 'AKTIF' && String(remTingkatRow.password || '').trim().toUpperCase() === enteredPass;
+
+          if (matchMaster || matchTingkat || (!remRow && !remTingkatRow && enteredPass === 'REMEDIAL2026')) {
+            showStatus('🎉 <strong>Token Benar!</strong> Membuka ruang Remedial ASAS Gasal...', true);
+            grantAccess(enteredPass);
+            return;
+          }
+
+          showStatus('❌ <strong>Token Salah!</strong> Token Remedial ASAS tidak cocok. Pastikan Anda memasukkan token terbaru dari guru.', false);
+          btn.innerText = "Verifikasi & Masuk Remedial ASAS ➔";
+          btn.disabled = false;
+          document.getElementById('input-password').select();
+          return;
+        }
+
+        if (isFallbackMatch(enteredPass)) {
+          showStatus('🎉 <strong>Token Cocok!</strong> Membuka ruang Remedial ASAS Gasal...', true);
+          grantAccess(enteredPass);
+          return;
+        }
+        showStatus('❌ <strong>Token Salah!</strong> Silakan periksa kembali token dari guru.', false);
+        btn.innerText = "Verifikasi & Masuk Remedial ASAS ➔";
+        btn.disabled = false;
+      } catch (err) {
+        if (isFallbackMatch(enteredPass)) {
+          showStatus('🎉 <strong>Token Cocok (Offline Fallback)!</strong> Membuka ruang Remedial ASAS Gasal...', true);
+          grantAccess(enteredPass);
+        } else {
+          showStatus('❌ Gagal menghubungi server dan token tidak cocok. Silakan hubungi guru.', false);
+          btn.innerText = "Verifikasi & Masuk Remedial ASAS ➔";
+          btn.disabled = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

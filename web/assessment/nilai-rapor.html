@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informasi Nilai Rapor Semester Gasal 2026/2027 — SMAN 1 Bae Kudus</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .token-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .token-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .token-input:focus {
+      border-color: var(--royal-blue);
+    }
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .result-card {
+      display: none;
+      margin-top: 24px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .result-header {
+      background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-blue) 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .info-table th,
+    .info-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    .info-table th {
+      width: 42%;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    .info-table td {
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .notice-box {
+      margin-top: 22px;
+      padding: 16px 18px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 10px;
+      color: #78350f;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .notice-box a {
+      color: #1d4ed8;
+      font-weight: 700;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="school-brand">
+        <div class="school-logo-badge">S1B</div>
+        <div class="brand-text">
+          <h1>SMA NEGERI 1 BAE KUDUS (SABAKU)</h1>
+          <p>Informasi Nilai Rapor Semester Gasal 2026/2027</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline" style="color: white; border: 1px solid rgba(255,255,255,0.4); text-decoration: none; padding: 6px 14px; font-size: 0.85rem; font-weight: 700;">
+          ← Kembali ke Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="card" style="max-width: 720px; margin: 28px auto; padding: 28px 24px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h2 style="color: var(--primary-navy); font-size: 1.4rem; margin-bottom: 6px;">
+            Cek Nilai Rapor Semester Gasal 2026/2027
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.93rem;">
+            Masukkan token dengan format <strong>rombel-nomor presensi</strong> (contoh: <code>x-e5-1</code>, <code>xi-f10-12</code>, <code>xii-f4-3</code>).
+          </p>
+        </div>
+
+        <form id="token-form" onsubmit="cekNilai(event)">
+          <label for="token-input" style="font-weight: 700; color: var(--primary-navy); font-size: 0.95rem;">
+            Token Siswa <span style="color: red;">*</span>
+          </label>
+          <div class="token-box">
+            <input
+              type="text"
+              id="token-input"
+              class="token-input"
+              placeholder="Contoh: x-e5-1"
+              autocomplete="off"
+              required
+            >
+            <button type="submit" id="submit-btn" class="btn btn-primary" style="padding: 12px 22px; font-size: 0.98rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+              🔍 Cek Nilai
+            </button>
+          </div>
+        </form>
+
+        <div id="error-msg" class="error-msg"></div>
+
+        <div id="result-card" class="result-card">
+          <div class="result-header">
+            Data Nilai Prediksi &amp; Remedial Siswa
+          </div>
+          <table class="info-table">
+            <tr>
+              <th>Rombel</th>
+              <td id="res-rombel">-</td>
+            </tr>
+            <tr>
+              <th>Nama</th>
+              <td id="res-nama">-</td>
+            </tr>
+            <tr>
+              <th>Skor Speaking</th>
+              <td id="res-speaking">-</td>
+            </tr>
+            <tr>
+              <th>Nilai ASTS</th>
+              <td id="res-asts">-</td>
+            </tr>
+            <tr>
+              <th>Nilai Keaktifan</th>
+              <td id="res-keaktifan">-</td>
+            </tr>
+            <tr>
+              <th>Nilai ASAS</th>
+              <td id="res-asas">-</td>
+            </tr>
+            <tr>
+              <th>Nilai Akhir (Prediksi)</th>
+              <td id="res-akhir">-</td>
+            </tr>
+            <tr>
+              <th>Remedial yang Harus Dikerjakan</th>
+              <td id="res-remedial">-</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="notice-box">
+          <strong>📌 Keterangan Penting:</strong>
+          <ul style="margin: 6px 0 0 18px;">
+            <li><strong>Remedial Speaking bersifat wajib</strong> bagi siswa yang belum memiliki nilai Speaking / Reading Poetry &amp; Short Story.</li>
+            <li><strong>Remedial ASAS</strong> akan dilaksanakan pada <strong>Senin, 7 Desember 2026 jam 19.00 WIB</strong> di web <a href="https://english-midterm-test-sabaku-odd-202.vercel.app/" target="_blank" rel="noopener">https://english-midterm-test-sabaku-odd-202.vercel.app/</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="nilai-rapor-data.js"></script>
+  <script>
+    var SPREADSHEET_ID = "17_U5adv9vTWeZ9jLdkvboNC096OXkfoZeQqfml2rjd8";
+    var SHEET_NAME = "Rekap Skor (Edit)";
+
+    function cellVal(row, idx) {
+      if (!row || !row.c || !row.c[idx]) return "";
+      var cell = row.c[idx];
+      if (cell.v === null || cell.v === undefined) return "";
+      return String(cell.v).trim();
+    }
+
+    async function fetchLiveStudent(rawToken) {
+      var tokenNoHyphen = rawToken.replace(/-/g, "");
+      var tq = "SELECT B,C,D,E,F,G,J,K,P,Q,R WHERE R='" + tokenNoHyphen + "'";
+      var url =
+        "https://docs.google.com/spreadsheets/d/" +
+        SPREADSHEET_ID +
+        "/gviz/tq?tqx=out:json&sheet=" +
+        encodeURIComponent(SHEET_NAME) +
+        "&tq=" +
+        encodeURIComponent(tq);
+
+      var resp = await fetch(url, { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      var text = await resp.text();
+      var jsonStr = text.replace(/^[\s\S]*?setResponse\(/, "").replace(/\);\s*$/, "");
+      var parsed = JSON.parse(jsonStr);
+      if (parsed.status !== "ok" || !parsed.table || !parsed.table.rows) {
+        throw new Error("Invalid response");
+      }
+
+      for (var i = 0; i < parsed.table.rows.length; i++) {
+        var row = parsed.table.rows[i];
+        var rombel = cellVal(row, 0);
+        var absen = cellVal(row, 1);
+        var nama = cellVal(row, 2);
+        if (!rombel || !nama || nama.toUpperCase().indexOf("MUTASI") !== -1) continue;
+        if ((rombel.toLowerCase() + "-" + absen) !== rawToken) continue;
+
+        var spAlf = cellVal(row, 3);
+        var spNum = cellVal(row, 4);
+        var asts = cellVal(row, 5);
+        var keakt = cellVal(row, 6);
+        var asas = cellVal(row, 7);
+        var nilaiAkhir = cellVal(row, 8);
+        var remedial = cellVal(row, 9);
+
+        var speakingDisp = (spAlf && spNum)
+          ? (spAlf + " (" + spNum + ")")
+          : (spNum || spAlf || "Belum Ada");
+
+        return {
+          rombel: rombel,
+          absen: absen,
+          nama: nama,
+          speaking: speakingDisp,
+          asts: asts || "Belum Mengerjakan",
+          keaktifan: keakt || "-",
+          asas: asas || "Belum Ada",
+          nilaiAkhir: nilaiAkhir || "-",
+          remedial: remedial || "Tidak ada (Tuntas)"
+        };
+      }
+      return null;
+    }
+
+    function renderStudent(student) {
+      document.getElementById("res-rombel").textContent = student.rombel;
+      document.getElementById("res-nama").textContent = student.nama;
+      document.getElementById("res-speaking").textContent = student.speaking;
+      document.getElementById("res-asts").textContent = student.asts;
+      document.getElementById("res-keaktifan").textContent = student.keaktifan;
+      document.getElementById("res-asas").textContent = student.asas;
+
+      var akhirNum = parseFloat(String(student.nilaiAkhir).replace(",", "."));
+      var akhirEl = document.getElementById("res-akhir");
+      if (!isNaN(akhirNum)) {
+        var cls = akhirNum >= 75 ? "badge-ok" : "badge-warn";
+        akhirEl.innerHTML = '<span class="badge-status ' + cls + '">' + student.nilaiAkhir + '</span>';
+      } else {
+        akhirEl.textContent = student.nilaiAkhir;
+      }
+
+      var remEl = document.getElementById("res-remedial");
+      var isTuntas = student.remedial.toLowerCase().indexOf("tuntas") !== -1;
+      remEl.innerHTML = '<span class="badge-status ' + (isTuntas ? 'badge-ok' : 'badge-warn') + '">' + student.remedial + '</span>';
+
+      document.getElementById("result-card").style.display = "block";
+    }
+
+    async function cekNilai(event) {
+      event.preventDefault();
+      var raw = document.getElementById("token-input").value.trim().toLowerCase();
+      var errEl = document.getElementById("error-msg");
+      var cardEl = document.getElementById("result-card");
+      var btnEl = document.getElementById("submit-btn");
+
+      errEl.style.display = "none";
+      cardEl.style.display = "none";
+
+      // Validasi format rombel-nomor presensi, contoh: x-e5-1, xi-f10-12, xii-f4-3
+      var formatOk = /^(x|xi|xii)-[a-z]\d{1,2}-\d{1,2}$/.test(raw);
+      if (!formatOk) {
+        errEl.textContent = "Format token tidak valid. Gunakan format rombel-nomor presensi (contoh: x-e5-1).";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ Memuat...";
+
+      var student = null;
+      try {
+        student = await fetchLiveStudent(raw);
+      } catch (e) {
+        var db = window.NILAI_RAPOR_DATA || {};
+        student = db[raw] || null;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = "🔍 Cek Nilai";
+      }
+
+      if (!student) {
+        errEl.textContent = "Token \"" + raw + "\" tidak ditemukan. Pastikan rombel dan nomor presensi sudah benar.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      renderStudent(student);
+    }
+  </script>
+</body>
+</html>

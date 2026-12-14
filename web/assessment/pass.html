@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Pengaturan Password ASTS — Guru / Pengawas Sabaku</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --admin-navy: #1e1b4b;
+      --admin-purple: #4338ca;
+      --admin-bg: #f8fafc;
+    }
+    body {
+      background-color: var(--admin-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .admin-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid #e2e8f0;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-sync { background: #e0e7ff; color: #3730a3; }
+    .pass-input {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
+    <div class="header-container">
+      <div class="school-brand">
+        <div class="school-logo-badge" style="background: #4f46e5; border-color: #818cf8;">GURU</div>
+        <div class="brand-text">
+          <h1>PANEL PENGATURAN PASSWORD ASTS REAL</h1>
+          <p>SMA Negeri 1 Bae Kudus (Sabaku) — Akses Khusus Guru &amp; Pengawas Ruang</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.4); text-decoration: none;">
+          🏠 Ke Portal Siswa
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main style="max-width: 900px; margin: 30px auto; padding: 0 20px;">
+    
+    <!-- Lock Screen for Admin PIN -->
+    <div id="pin-screen" class="admin-card" style="text-align: center; max-width: 480px; margin: 40px auto; padding: 36px 28px;">
+      <div style="font-size: 3rem; margin-bottom: 12px;">🔒</div>
+      <h2 style="color: var(--admin-navy); margin-bottom: 8px;">Autentikasi Akses Guru</h2>
+      <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 20px;">
+        Halaman ini digunakan untuk mengubah password ASTS yang tersimpan di Google Sheet. Masukkan PIN Guru Anda:
+      </p>
+      <form onsubmit="unlockPanel(event)">
+        <div class="form-group" style="margin-bottom: 16px;">
+          <input type="password" id="input-admin-pin" class="form-control" placeholder="Default: guru2026" required style="text-align: center; font-size: 1.2rem; letter-spacing: 2px;">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-weight: 700; background: #4f46e5; border: none;">
+          Buka Panel Pengaturan ➔
+        </button>
+      </form>
+      <div style="margin-top: 14px; font-size: 0.8rem; color: #94a3b8;">
+        PIN Standar: <code>guru2026</code> (bisa Anda ubah di script).
+      </div>
+    </div>
+
+    <!-- Admin Panel (Revealed after PIN) -->
+    <div id="admin-content" style="display: none;">
+      
+      <!-- Status Bar -->
+      <div class="admin-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: #eff6ff; border-color: #bfdbfe;">
+        <div>
+          <div style="font-weight: 700; color: #1e3a8a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 1.2rem;">📊</span> Spreadsheet Terhubung: Tab <code>'pass'</code>
+            <span id="gas-status-badge" style="padding: 3px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; background: #fef3c7; color: #92400e;">⏳ Memeriksa Versi Apps Script...</span>
+          </div>
+          <div style="font-size: 0.85rem; color: #3b82f6; margin-top: 4px;">
+            ID: <code>1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4</code>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn" onclick="openScriptGuideModal()" style="font-size: 0.85rem; padding: 8px 14px; background: #d97706; color: white; border: none; font-weight: 700; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+            🛠️ Petunjuk Deploy Apps Script &amp; Salin Kode
+          </button>
+          <button class="btn btn-outline" onclick="loadPasswordsFromSheet()" id="btn-refresh" style="font-size: 0.85rem; padding: 8px 14px; background: white; cursor: pointer;">
+            🔄 Muat Ulang dari Sheet
+          </button>
+          <a href="https://docs.google.com/spreadsheets/d/1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4/edit" target="_blank" class="btn btn-primary" style="font-size: 0.85rem; padding: 8px 14px; background: #2563eb; text-decoration: none; cursor: pointer;">
+            📑 Buka Google Sheets ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Alert Notification Area -->
+      <div id="alert-box" style="display: none; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600;"></div>
+
+      <!-- Card 0: Pengaturan Mode Masuk Ujian Real (Wajib Password vs Otomatis/Bypass) -->
+      <div class="admin-card" style="border-left: 5px solid #d97706; background: #fffbeb;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <h3 style="color: #92400e; margin: 0; font-size: 1.2rem;">⚙️ Mode Masuk Ujian Real (ASTS)</h3>
+            <p style="color: #78350f; font-size: 0.85rem; margin-top: 4px; margin-bottom: 0;">
+              Atur apakah peserta ujian real <strong>wajib memasukkan password</strong> (default) atau <strong>otomatis masuk tanpa password (bypass)</strong>.
+            </p>
+          </div>
+          <span class="badge-status" id="bypass-mode-badge" style="background: #dcfce7; color: #166534;">🔒 WAJIB PASSWORD (DEFAULT)</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap;">
+          <button type="button" id="btn-mode-required" onclick="setBypassMode('OFF')" class="btn" style="flex: 1; min-width: 210px; padding: 11px 14px; font-weight: 700; border-radius: 8px; cursor: pointer; background: #059669; color: white; border: 2px solid #047857;">
+            🔒 Wajib Masukkan Password (Default)
+          </button>
+          <button type="button" id="btn-mode-bypass" onclick="setBypassMode('ON')" class="btn" style="flex: 1; min-width: 210px; padding: 11px 14px; font-weight: 700; border-radius: 8px; cursor: pointer; background: white; color: #b45309; border: 2px solid #f59e0b;">
+            ⚡ Otomatis / Bypass Password
+          </button>
+        </div>
+        <div style="font-size: 0.8rem; color: #78350f; margin-top: 8px;" id="meta-bypass">
+          Status saat ini: Wajib memasukkan password (Default).
+        </div>
+      </div>
+
+      <!-- Card 1: Password Umum (Master Password untuk Semua Tingkat) -->
+      <div class="admin-card" style="border-left: 5px solid #4f46e5;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <div>
+            <h3 style="color: var(--admin-navy); margin: 0; font-size: 1.25rem;">🔑 Password Umum ASTS (Semua Tingkat)</h3>
+            <p style="color: #64748b; font-size: 0.85rem; margin-top: 4px;">
+              Jika diisi dan diaktifkan, murid dari <strong>tingkat mana pun</strong> dapat masuk menggunakan password ini.
+            </p>
+          </div>
+          <span class="badge-status badge-active" id="status-all">AKTIF</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap;">
+          <input type="text" id="pass-all" class="form-control pass-input" placeholder="Contoh: SABAKU2026" style="flex: 2; min-width: 220px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-all')" style="flex: 1; min-width: 130px;">
+            🎲 Acak
+          </button>
+          <button type="button" class="btn btn-primary" onclick="saveSinglePassword('ALL', 'pass-all')" style="flex: 1.5; min-width: 170px; background: #4f46e5; border: none;">
+            💾 Simpan Password Umum
+          </button>
+        </div>
+        <div style="font-size: 0.8rem; color: #64748b; margin-top: 8px;" id="meta-all">
+          Terakhir diperbarui: Memuat...
+        </div>
+      </div>
+
+      <!-- Card 2: Password Khusus Per Tingkat Kelas -->
+      <div class="admin-card" style="border-left: 5px solid #059669;">
+        <h3 style="color: #064e3b; margin: 0 0 6px 0; font-size: 1.25rem;">🎯 Password Khusus Per Jenjang Kelas</h3>
+        <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 20px;">
+          Gunakan password khusus jika Anda ingin membedakan token antara Fase E (Kelas X), Fase F Wajib, dan Fase F Tingkat Lanjut.
+        </p>
+
+        <!-- Form Tingkat X -->
+        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1.5; min-width: 200px;">
+            <strong style="color: #0f172a;">Kelas X (Fase E)</strong>
+            <div style="font-size: 0.75rem; color: #64748b;" id="meta-xe">Update: -</div>
+          </div>
+          <input type="text" id="pass-xe" class="form-control pass-input" placeholder="SABAKU-X" style="flex: 2; min-width: 160px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-xe')">🎲 Acak</button>
+          <button type="button" class="btn btn-success" onclick="saveSinglePassword('X-E', 'pass-xe')" style="background: #059669; border: none;">💾 Simpan</button>
+        </div>
+
+        <!-- Form Tingkat XI Wajib -->
+        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1.5; min-width: 200px;">
+            <strong style="color: #0f172a;">Kelas XI (Fase F — Wajib)</strong>
+            <div style="font-size: 0.75rem; color: #64748b;" id="meta-xif">Update: -</div>
+          </div>
+          <input type="text" id="pass-xif" class="form-control pass-input" placeholder="SABAKU-XI" style="flex: 2; min-width: 160px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-xif')">🎲 Acak</button>
+          <button type="button" class="btn btn-success" onclick="saveSinglePassword('XI-F', 'pass-xif')" style="background: #059669; border: none;">💾 Simpan</button>
+        </div>
+
+        <!-- Form Tingkat XI Tingkat Lanjut -->
+        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1.5; min-width: 200px;">
+            <strong style="color: #0f172a;">Kelas XI (Fase F — TL)</strong>
+            <div style="font-size: 0.75rem; color: #64748b;" id="meta-xitl">Update: -</div>
+          </div>
+          <input type="text" id="pass-xitl" class="form-control pass-input" placeholder="SABAKU-XI-TL" style="flex: 2; min-width: 160px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-xitl')">🎲 Acak</button>
+          <button type="button" class="btn btn-success" onclick="saveSinglePassword('XI-TL', 'pass-xitl')" style="background: #059669; border: none;">💾 Simpan</button>
+        </div>
+
+        <!-- Form Tingkat XII Wajib -->
+        <div style="padding: 14px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1.5; min-width: 200px;">
+            <strong style="color: #0f172a;">Kelas XII (Fase F — Wajib)</strong>
+            <div style="font-size: 0.75rem; color: #64748b;" id="meta-xiif">Update: -</div>
+          </div>
+          <input type="text" id="pass-xiif" class="form-control pass-input" placeholder="SABAKU-XII" style="flex: 2; min-width: 160px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-xiif')">🎲 Acak</button>
+          <button type="button" class="btn btn-success" onclick="saveSinglePassword('XII-F', 'pass-xiif')" style="background: #059669; border: none;">💾 Simpan</button>
+        </div>
+
+        <!-- Form Tingkat XII Tingkat Lanjut -->
+        <div style="padding: 14px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="flex: 1.5; min-width: 200px;">
+            <strong style="color: #0f172a;">Kelas XII (Fase F — TL)</strong>
+            <div style="font-size: 0.75rem; color: #64748b;" id="meta-xiitl">Update: -</div>
+          </div>
+          <input type="text" id="pass-xiitl" class="form-control pass-input" placeholder="SABAKU-XII-TL" style="flex: 2; min-width: 160px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-xiitl')">🎲 Acak</button>
+          <button type="button" class="btn btn-success" onclick="saveSinglePassword('XII-TL', 'pass-xiitl')" style="background: #059669; border: none;">💾 Simpan</button>
+        </div>
+      </div>
+
+      <!-- Card 2B: Token Remedial ASAS Gasal -->
+      <div class="admin-card" style="border-left: 5px solid #dc2626; background: #fef2f2;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+          <div>
+            <h3 style="color: #7f1d1d; margin: 0; font-size: 1.25rem;">📝 Token Remedial ASAS Gasal 2026/2027 (Semua Jenjang)</h3>
+            <p style="color: #991b1b; font-size: 0.85rem; margin-top: 4px;">
+              Berlaku untuk seluruh peserta Remedial ASAS (X Wajib, XI Wajib, XI TL, XII Wajib, XII TL) pada <code>masuk-remedial.html</code>.
+            </p>
+          </div>
+          <span class="badge-status" style="background: #fee2e2; color: #991b1b;">REMEDIAL ASAS</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap;">
+          <input type="text" id="pass-remedial" class="form-control pass-input" placeholder="Contoh: REMEDIAL2026" style="flex: 2; min-width: 220px;">
+          <button type="button" class="btn btn-outline" onclick="generateRandomPass('pass-remedial')" style="flex: 1; min-width: 130px;">
+            🎲 Acak
+          </button>
+          <button type="button" class="btn btn-primary" onclick="saveSinglePassword('REMEDIAL_ASAS', 'pass-remedial')" style="flex: 1.5; min-width: 170px; background: #dc2626; border: none;">
+            💾 Simpan Token Remedial
+          </button>
+        </div>
+        <div style="font-size: 0.8rem; color: #991b1b; margin-top: 8px;" id="meta-remedial">
+          Terakhir diperbarui: Memuat... (Default jika belum disimpan: <code>REMEDIAL2026</code>)
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #fecaca; margin: 16px 0;">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <div>
+            <strong style="color: #7f1d1d; font-size: 0.98rem;">⚡ Mode Masuk Remedial ASAS (Wajib Token vs Bypass)</strong>
+            <div style="font-size: 0.8rem; color: #991b1b;">Atur apakah peserta Remedial ASAS wajib memasukkan token atau otomatis masuk tanpa token.</div>
+          </div>
+          <span class="badge-status" id="rem-bypass-mode-badge" style="background: #dcfce7; color: #166534;">🔒 WAJIB TOKEN (DEFAULT)</span>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-rem-mode-required" onclick="setRemBypassMode('OFF')" class="btn" style="flex: 1; min-width: 200px; padding: 10px 12px; font-weight: 700; border-radius: 8px; cursor: pointer; background: #059669; color: white; border: 2px solid #047857;">
+            🔒 Wajib Token Remedial (Default)
+          </button>
+          <button type="button" id="btn-rem-mode-bypass" onclick="setRemBypassMode('ON')" class="btn" style="flex: 1; min-width: 200px; padding: 10px 12px; font-weight: 700; border-radius: 8px; cursor: pointer; background: white; color: #b45309; border: 2px solid #f59e0b;">
+            ⚡ Otomatis / Bypass Token Remedial
+          </button>
+        </div>
+        <div style="font-size: 0.8rem; color: #991b1b; margin-top: 8px;" id="meta-rem-bypass">
+          Status saat ini: Wajib memasukkan token Remedial ASAS (Default).
+        </div>
+      </div>
+
+      <!-- Card 3: Panduan & Pengujian -->
+      <div class="admin-card" style="background: #fdf4ff; border-color: #f5d0fe;">
+        <h4 style="color: #86198f; margin-top: 0;">💡 Panduan Penggunaan untuk Pengawas / Guru:</h4>
+        <ul style="font-size: 0.85rem; color: #701a75; line-height: 1.7; margin-bottom: 0; padding-left: 20px;">
+          <li>Ketika murid mengklik <strong>"Masuk ASTS Gasal"</strong> di halaman awal, murid akan diarahkan ke halaman <code>masuk-asts.html</code> yang mewajibkan input password.</li>
+          <li>Latihan mandiri (ASAS) <strong>TIDAK memerlukan password</strong> dan dapat diakses bebas kapan saja.</li>
+          <li>Guru dapat mengubah password kapan saja sebelum sesi ujian dimulai dengan menekan tombol <strong>Simpan</strong>. Data akan langsung terbarui di Google Spreadsheet sheet <code>'pass'</code> secara instan.</li>
+          <li>Uji coba verifikasi dapat langsung dilakukan di: <a href="masuk-asts.html" target="_blank" style="color: #a21caf; font-weight: 700; text-decoration: underline;">Buka Halaman Uji Verifikasi Siswa (masuk-asts.html)</a>.</li>
+        </ul>
+      </div>
+
+    </div>
+    <!-- Modal Panduan & Salin Kode Google Apps Script -->
+    <div id="script-guide-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); z-index: 99999; overflow-y: auto; padding: 24px 16px; box-sizing: border-box;">
+      <div style="max-width: 760px; margin: 20px auto; background: white; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); border: 1px solid #cbd5e1; overflow: hidden;">
+        
+        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.25rem;">🛠️ Petunjuk Update Kode Google Apps Script</h3>
+            <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #cbd5e1;">Ikuti 4 langkah mudah berikut agar password dapat disimpan di Google Sheets.</p>
+          </div>
+          <button onclick="closeScriptGuideModal()" style="background: transparent; border: none; color: white; font-size: 1.8rem; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+
+        <div style="padding: 24px;">
+          <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.88rem; color: #92400e;">
+            ℹ️ <strong>Mengapa ini penting?</strong> Google Apps Script Web App memerlukan pembuatan <strong>Versi Baru (New Version)</strong> setiap kali kode diperbarui. Jika belum di-update, server Web App masih memakai kode lama sehingga tidak dapat mengenali perintah simpan password.
+          </div>
+
+          <h4 style="color: #1e293b; margin-top: 0; margin-bottom: 12px;">Langkah-Langkah Pembaruan:</h4>
+          <ol style="font-size: 0.9rem; color: #334155; line-height: 1.7; padding-left: 20px; margin-bottom: 24px;">
+            <li>
+              <strong>Buka Spreadsheet Google:</strong> Klik link berikut 
+              <a href="https://docs.google.com/spreadsheets/d/1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4/edit" target="_blank" style="color: #2563eb; font-weight: 700;">English-Midterm-Test-Sabaku-Odd-2026 ↗</a>.
+            </li>
+            <li>
+              Di menu atas Google Sheets, klik menu <strong>Ekstensi (Extensions)</strong> &rarr; pilih <strong>Apps Script</strong>.
+            </li>
+            <li>
+              Di editor Apps Script, <strong>hapus seluruh kode lama</strong> pada file <code>Kode.gs</code> (atau <code>Code.gs</code>).
+            </li>
+            <li>
+              Klik tombol hijau di bawah untuk menyalin seluruh kode baru, lalu <strong>Paste (Ctrl+V)</strong> ke editor Apps Script:
+              <div style="margin: 10px 0;">
+                <button type="button" onclick="copyGasCode()" id="btn-copy-gas" style="background: #059669; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px;">
+                  📋 Salin Seluruh Kode google_apps_script.js
+                </button>
+                <span id="copy-gas-status" style="margin-left: 10px; font-size: 0.85rem; font-weight: 700; color: #059669; display: none;">✅ Berhasil Disalin!</span>
+              </div>
+            </li>
+            <li>
+              Klik ikon disket 💾 (atau tekan <strong>Ctrl + S</strong>) untuk menyimpan kode.
+            </li>
+            <li>
+              <strong style="color: #b91c1c;">(PENTING!) Deploy Versi Baru:</strong>
+              <ul style="margin-top: 6px;">
+                <li>Klik tombol biru <strong>Terapkan (Deploy)</strong> di pojok kanan atas &rarr; pilih <strong>Kelola penerapan (Manage deployments)</strong>.</li>
+                <li>Klik ikon pensil ✏️ (<strong>Edit</strong>) pada Web App aktif.</li>
+                <li>Pada dropdown <strong>Versi (Version)</strong>, pilih <strong>Versi baru (New version)</strong>.</li>
+                <li>Pastikan <em>Yang memiliki akses (Who has access)</em> disetel ke <strong>Siapa saja (Anyone)</strong>.</li>
+                <li>Klik tombol <strong>Terapkan (Deploy)</strong>.</li>
+              </ul>
+            </li>
+            <li>
+              Kembali ke halaman ini dan klik tombol <strong>"🔄 Muat Ulang dari Sheet"</strong>. Status akan berubah menjadi hijau dan Anda dapat menyimpan password dengan sukses!
+            </li>
+          </ol>
+
+          <details style="margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+            <summary style="font-weight: 700; color: #475569; cursor: pointer;">🔍 Tinjau Kode google_apps_script.js yang Akan Disalin</summary>
+            <textarea id="gas-code-textarea" readonly style="width: 100%; height: 260px; font-family: monospace; font-size: 0.78rem; margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; box-sizing: border-box; background: #ffffff;">/**
+ * =========================================================================
+ * GOOGLE APPS SCRIPT — SISTEM MANAJEMEN ASESMEN &amp; REKAP NILAI TERPADU 2026
+ * SMA NEGERI 1 BAE KUDUS (SABAKU)
+ * 
+ * SPREADSHEET ID : 1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4
+ * SPREADSHEET URL: https://docs.google.com/spreadsheets/d/1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4/edit
+ * 
+ * FITUR TERBARU:
+ * 1. Manajemen Password ASTS Dinamis pada Sheet &#x27;pass&#x27;:
+ *    - Guru dapat melihat, menyetel, dan mengubah password ASTS kapan saja lewat pass.html.
+ *    - Mendukung password umum (semua tingkat) dan password spesifik per tingkat kelas.
+ * 2. Penyimpanan Rekapitulasi Nilai pada Sheet Terpisah Otomatis:
+ *    - ASTS_Kelas_X
+ *    - ASTS_Kelas_XI_Wajib
+ *    - ASTS_Kelas_XI_TL
+ *    - ASTS_Kelas_XII_Wajib
+ *    - ASTS_Kelas_XII_TL
+ *    - ASAS_Kelas_X, ASAS_Kelas_XI_Wajib, dst.
+ *    - Master Rekapitulasi: &#x27;Rekap_Semua_Nilai&#x27;
+ * 3. Verifikasi Password Realtime untuk Siswa (masuk-asts.html).
+ * =========================================================================
+ */
+
+const SPREADSHEET_ID = &quot;1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4&quot;;
+const PASS_SHEET_NAME = &quot;pass&quot;;
+const MASTER_SCORE_SHEET = &quot;Rekap_Semua_Nilai&quot;;
+
+/**
+ * Mendapatkan objek Spreadsheet aktif
+ */
+function getSpreadsheet() {
+  try {
+    return SpreadsheetApp.openById(SPREADSHEET_ID);
+  } catch (err) {
+    return SpreadsheetApp.getActiveSpreadsheet();
+  }
+}
+
+/**
+ * Menginisialisasi atau mengambil Sheet &#x27;pass&#x27;
+ */
+function getPassSheet(ss) {
+  let sheet = ss.getSheetByName(PASS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(PASS_SHEET_NAME);
+  }
+  
+  // Jika sheet belum ada isinya atau barisnya kurang dari 2 (belum ada data)
+  if (sheet.getLastRow() &lt; 2) {
+    sheet.clear();
+    const headers = [&quot;Tingkat&quot;, &quot;Password&quot;, &quot;Keterangan&quot;, &quot;Terakhir Diperbarui&quot;, &quot;Status&quot;];
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length)
+         .setBackground(&quot;#4F46E5&quot;)
+         .setFontColor(&quot;#FFFFFF&quot;)
+         .setFontWeight(&quot;bold&quot;)
+         .setHorizontalAlignment(&quot;center&quot;);
+    sheet.setFrozenRows(1);
+
+    // Nilai Default Awal
+    const defaultPass = [
+      [&quot;ALL&quot;, &quot;SABAKU2026&quot;, &quot;Password Umum (Semua Tingkat)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;X-E&quot;, &quot;SABAKU-X&quot;, &quot;Kelas X (Fase E)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XI-F&quot;, &quot;SABAKU-XI&quot;, &quot;Kelas XI (Fase F - B. Inggris Wajib)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XI-TL&quot;, &quot;SABAKU-XI-TL&quot;, &quot;Kelas XI (Fase F - B. Inggris Tingkat Lanjut)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XII-F&quot;, &quot;SABAKU-XII&quot;, &quot;Kelas XII (Fase F - B. Inggris Wajib)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XII-TL&quot;, &quot;SABAKU-XII-TL&quot;, &quot;Kelas XII (Fase F - B. Inggris Tingkat Lanjut)&quot;, new Date(), &quot;AKTIF&quot;]
+    ];
+    for (let i = 0; i &lt; defaultPass.length; i++) {
+      sheet.appendRow(defaultPass[i]);
+    }
+  }
+  return sheet;
+}
+
+/**
+ * Membaca seluruh password dari sheet &#x27;pass&#x27;
+ */
+function getAllPasswords() {
+  const ss = getSpreadsheet();
+  const sheet = getPassSheet(ss);
+  const data = sheet.getDataRange().getValues();
+  const passwords = {};
+  
+  // Lewati baris 0 (header)
+  for (let i = 1; i &lt; data.length; i++) {
+    const row = data[i];
+    const tingkat = String(row[0] || &quot;&quot;).trim().toUpperCase();
+    const pass = String(row[1] || &quot;&quot;).trim();
+    const status = String(row[4] || &quot;AKTIF&quot;).trim().toUpperCase();
+    if (tingkat) {
+      passwords[tingkat] = {
+        password: pass,
+        keterangan: String(row[2] || &quot;&quot;),
+        updatedAt: row[3] ? new Date(row[3]).toLocaleString(&quot;id-ID&quot;) : &quot;-&quot;,
+        status: status
+      };
+    }
+  }
+  return passwords;
+}
+
+/**
+ * Mengubah atau memperbarui password pada sheet &#x27;pass&#x27;
+ */
+function setPassword(tingkat, newPassword, keterangan) {
+  const ss = getSpreadsheet();
+  const sheet = getPassSheet(ss);
+  const data = sheet.getDataRange().getValues();
+  const targetTingkat = String(tingkat || &quot;ALL&quot;).trim().toUpperCase();
+  const passVal = String(newPassword || &quot;&quot;).trim();
+  const now = new Date();
+  
+  let foundRow = -1;
+  for (let i = 1; i &lt; data.length; i++) {
+    if (String(data[i][0]).trim().toUpperCase() === targetTingkat) {
+      foundRow = i + 1; // 1-indexed
+      break;
+    }
+  }
+  
+  if (foundRow &gt; 0) {
+    sheet.getRange(foundRow, 2).setValue(passVal);
+    if (keterangan) sheet.getRange(foundRow, 3).setValue(keterangan);
+    sheet.getRange(foundRow, 4).setValue(now);
+    sheet.getRange(foundRow, 5).setValue(&quot;AKTIF&quot;);
+  } else {
+    sheet.appendRow([targetTingkat, passVal, keterangan || (&quot;Tingkat &quot; + targetTingkat), now, &quot;AKTIF&quot;]);
+  }
+  
+  return {
+    status: &quot;success&quot;,
+    message: &quot;Password untuk &quot; + targetTingkat + &quot; berhasil disimpan ke Google Sheets&quot;,
+    tingkat: targetTingkat,
+    password: passVal,
+    updatedAt: now.toLocaleString(&quot;id-ID&quot;)
+  };
+}
+
+/**
+ * Memverifikasi kecocokan password yang diinput siswa
+ */
+function verifyPassword(tingkat, inputPassword) {
+  const passwords = getAllPasswords();
+  const targetTingkat = String(tingkat || &quot;&quot;).trim().toUpperCase();
+  const inputPass = String(inputPassword || &quot;&quot;).trim().toUpperCase();
+  
+  if (!inputPass) {
+    return { valid: false, message: &quot;Password tidak boleh kosong!&quot; };
+  }
+  
+  // Cek kecocokan password spesifik tingkat (case-insensitive)
+  if (passwords[targetTingkat] &amp;&amp; passwords[targetTingkat].status === &quot;AKTIF&quot;) {
+    const storedPass = String(passwords[targetTingkat].password || &quot;&quot;).trim().toUpperCase();
+    if (storedPass === inputPass) {
+      return { valid: true, message: &quot;Password valid untuk &quot; + targetTingkat, tingkat: targetTingkat };
+    }
+  }
+  
+  // Cek kecocokan password umum (ALL) (case-insensitive)
+  if (passwords[&quot;ALL&quot;] &amp;&amp; passwords[&quot;ALL&quot;].status === &quot;AKTIF&quot;) {
+    const masterPass = String(passwords[&quot;ALL&quot;].password || &quot;&quot;).trim().toUpperCase();
+    if (masterPass === inputPass) {
+      return { valid: true, message: &quot;Password umum (Master) valid!&quot;, tingkat: &quot;ALL&quot; };
+    }
+  }
+  
+  return { valid: false, message: &quot;Password ASTS salah atau tidak sesuai tingkat kelas Anda!&quot; };
+}
+
+/**
+ * Menentukan nama sheet terpisah berdasarkan jenis asesmen dan tingkat kelas
+ */
+function resolveSheetName(data) {
+  if (!data) data = {};
+  if (data.sheetName) return String(data.sheetName).trim();
+  
+  var jenisAsesmenInput = String(data.jenisAsesmen || data.assessmentType || &quot;&quot;).trim().toUpperCase();
+  var tingkatInput = String(data.tingkat || &quot;&quot;).trim().toUpperCase();
+  var modeStrInput = String(data.mode || &quot;&quot;).toUpperCase();
+  
+  var tingkatLabel = &quot;Lainnya&quot;;
+  if (tingkatInput === &quot;X-E&quot; || (tingkatInput.includes(&quot;X&quot;) &amp;&amp; !tingkatInput.includes(&quot;XI&quot;) &amp;&amp; !tingkatInput.includes(&quot;XII&quot;))) {
+    tingkatLabel = &quot;Kelas_X&quot;;
+  } else if (tingkatInput === &quot;XI-F&quot; || (tingkatInput === &quot;XI&quot; &amp;&amp; !tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XI_Wajib&quot;;
+  } else if (tingkatInput === &quot;XI-TL&quot; || (tingkatInput.includes(&quot;XI&quot;) &amp;&amp; tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XI_TL&quot;;
+  } else if (tingkatInput === &quot;XII-F&quot; || (tingkatInput === &quot;XII&quot; &amp;&amp; !tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XII_Wajib&quot;;
+  } else if (tingkatInput === &quot;XII-TL&quot; || (tingkatInput.includes(&quot;XII&quot;) &amp;&amp; tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XII_TL&quot;;
+  }
+  
+  var isAsas = jenisAsesmenInput.includes(&quot;ASAS&quot;) || modeStrInput.includes(&quot;ASAS&quot;) || String(data.testType || &quot;&quot;).toUpperCase().includes(&quot;ASAS&quot;);
+  var prefix = isAsas ? &quot;ASAS&quot; : &quot;ASTS&quot;;
+  return prefix + &quot;_&quot; + tingkatLabel;
+}
+
+/**
+ * Mengambil atau membuat sheet terpisah dengan header berformat profesional
+ */
+function getTargetScoreSheet(ss, sheetName, jenisKategori) {
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    var headers = [
+      &quot;Timestamp&quot;,
+      &quot;Tingkat&quot;,
+      &quot;Rombel&quot;,
+      &quot;No. Presensi&quot;,
+      &quot;Nama Lengkap Siswa&quot;,
+      &quot;Jenis Asesmen&quot;,
+      &quot;Mode Ujian&quot;,
+      &quot;Skor Benar&quot;,
+      &quot;Total Soal&quot;,
+      &quot;Nilai (0-100)&quot;,
+      &quot;Status KKTP (Min. 75)&quot;,
+      &quot;Durasi Pengerjaan&quot;,
+      &quot;Detail Jawaban Siswa&quot;
+    ];
+    sheet.appendRow(headers);
+    
+    // Warna Header: Biru Tua untuk ASTS, Hijau Emerald untuk ASAS
+    var headerColor = (jenisKategori &amp;&amp; jenisKategori.includes(&quot;ASAS&quot;)) ? &quot;#065F46&quot; : &quot;#1E3A8A&quot;;
+    
+    sheet.getRange(1, 1, 1, headers.length)
+         .setBackground(headerColor)
+         .setFontColor(&quot;#FFFFFF&quot;)
+         .setFontWeight(&quot;bold&quot;)
+         .setHorizontalAlignment(&quot;center&quot;);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * Menyimpan data nilai siswa ke Sheet terpisah dan Sheet Master
+ */
+function recordStudentScore(data) {
+  if (!data) data = {};
+  var ss = getSpreadsheet();
+  var modeStr = String(data.mode || &quot;&quot;).toUpperCase();
+  var jenisAsesmenStr = String(data.jenisAsesmen || data.assessmentType || (modeStr.includes(&quot;ASAS&quot;) ? &quot;ASAS&quot; : &quot;ASTS&quot;)).toUpperCase();
+  var targetSheetName = resolveSheetName(data);
+  var targetSheet = getTargetScoreSheet(ss, targetSheetName, jenisAsesmenStr);
+  
+  var timestamp = new Date();
+  var score = Number(data.score || 0);
+  var total = Number(data.total || 40);
+  var grade = Number(data.grade !== undefined ? data.grade : Math.round((score / total) * 100));
+  var kktpStatus = grade &gt;= 75 ? &quot;TUNTAS&quot; : &quot;BELUM TUNTAS&quot;;
+  
+  // Deduplication check: cegah pencatatan ganda jika request terkirim 2x berturut-turut dalam 30 detik
+  var lastRow = targetSheet.getLastRow();
+  if (lastRow &gt; 1) {
+    try {
+      var lastData = targetSheet.getRange(lastRow, 1, 1, 7).getValues()[0];
+      var lastTimestamp = lastData[0] ? new Date(lastData[0]) : null;
+      var lastRombel = String(lastData[2]);
+      var lastPresensi = String(lastData[3]);
+      var lastNama = String(lastData[4]);
+      var lastMode = String(lastData[6]);
+      
+      var isSameStudent = (lastRombel === String(data.rombel || &quot;-&quot;) &amp;&amp;
+                           lastPresensi === String(data.presensi || &quot;-&quot;) &amp;&amp;
+                           lastNama.toLowerCase() === String(data.nama || &quot;-&quot;).toLowerCase() &amp;&amp;
+                           lastMode === String(data.mode || &quot;Asesmen Resmi&quot;));
+      
+      if (isSameStudent &amp;&amp; lastTimestamp &amp;&amp; (timestamp.getTime() - lastTimestamp.getTime() &lt; 30000)) {
+        return {
+          status: &quot;success&quot;,
+          message: &quot;Data nilai sudah tercatat sebelumnya (duplikasi dicegah).&quot;,
+          sheetName: targetSheetName
+        };
+      }
+    } catch (dupErr) {
+      Logger.log(&quot;Deduplication check error: &quot; + dupErr);
+    }
+  }
+
+  var row = [
+    timestamp,
+    data.tingkat || &quot;-&quot;,
+    data.rombel || &quot;-&quot;,
+    data.presensi || &quot;-&quot;,
+    data.nama || &quot;-&quot;,
+    jenisAsesmenStr,
+    data.mode || &quot;Asesmen Resmi&quot;,
+    score,
+    total,
+    grade,
+    kktpStatus,
+    data.duration || &quot;-&quot;,
+    data.answers ? (typeof data.answers === &quot;object&quot; ? JSON.stringify(data.answers) : data.answers) : &quot;-&quot;
+  ];
+  
+  // Simpan ke sheet terpisah per jenjang
+  targetSheet.appendRow(row);
+  
+  // Simpan pula salinan ke Sheet Master &#x27;Rekap_Semua_Nilai&#x27;
+  try {
+    const masterSheet = getTargetScoreSheet(ss, MASTER_SCORE_SHEET, &quot;MASTER&quot;);
+    masterSheet.appendRow(row);
+  } catch (mErr) {
+    Logger.log(&quot;Master sheet log error: &quot; + mErr);
+  }
+  
+  return {
+    status: &quot;success&quot;,
+    message: &quot;Data nilai berhasil disimpan ke sheet &quot; + targetSheetName,
+    sheetName: targetSheetName,
+    rowNumber: targetSheet.getLastRow()
+  };
+}
+
+/**
+ * Handle HTTP POST Request
+ */
+function doPost(e) {
+  try {
+    let data = {};
+    if (e.postData &amp;&amp; e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (parseErr) {
+        data = e.parameter;
+      }
+    } else {
+      data = e.parameter || {};
+    }
+    
+    const action = String(data.action || &quot;&quot;).toLowerCase();
+    
+    // 1. Aksi Ubah Password (dari pass.html)
+    if (action === &quot;set_password&quot; || action === &quot;save_password&quot;) {
+      const res = setPassword(data.tingkat, data.password, data.keterangan);
+      return sendJsonResponse(res);
+    }
+    
+    // 2. Aksi Baca Seluruh Password (dari pass.html)
+    if (action === &quot;get_passwords&quot;) {
+      const passwords = getAllPasswords();
+      return sendJsonResponse({ status: &quot;success&quot;, passwords: passwords });
+    }
+    
+    // 3. Aksi Verifikasi Password (dari masuk-asts.html)
+    if (action === &quot;check_password&quot; || action === &quot;verify_password&quot;) {
+      const res = verifyPassword(data.tingkat, data.password);
+      return sendJsonResponse(res);
+    }
+    
+    // 4. Aksi Standar: Simpan Rekap Nilai Siswa
+    const saveRes = recordStudentScore(data);
+    return sendJsonResponse(saveRes);
+    
+  } catch (error) {
+    return sendJsonResponse({
+      status: &quot;error&quot;,
+      message: error.toString()
+    });
+  }
+}
+
+/**
+ * Handle HTTP GET Request (Mendukung JSONP / Fetch bebas CORS)
+ */
+function doGet(e) {
+  try {
+    const params = e &amp;&amp; e.parameter ? e.parameter : {};
+    const action = String(params.action || &quot;&quot;).toLowerCase();
+    
+    // 1. Verifikasi Password via GET (Sangat cepat dan bebas CORS untuk siswa)
+    if (action === &quot;check_password&quot; || action === &quot;verify_password&quot;) {
+      const res = verifyPassword(params.tingkat, params.password);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 2. Ambil Daftar Password via GET (untuk pass.html)
+    if (action === &quot;get_passwords&quot;) {
+      const passwords = getAllPasswords();
+      return sendJsonResponse({ status: &quot;success&quot;, passwords: passwords }, params.callback);
+    }
+    
+    // 3. Set Password via GET (opsi fleksibel)
+    if (action === &quot;set_password&quot; || action === &quot;save_password&quot;) {
+      const res = setPassword(params.tingkat, params.password, params.keterangan);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 4. Submit Nilai via GET (Beacon / Image ping fallback)
+    if (action === &quot;submit&quot; || action === &quot;save_score&quot;) {
+      const res = recordStudentScore(params);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 5. Default Info
+    return sendJsonResponse({
+      status: &quot;active&quot;,
+      school: &quot;SMA Negeri 1 Bae Kudus (Sabaku)&quot;,
+      system: &quot;Portal Asesmen Bahasa Inggris Kurikulum Merdeka 2026/2027&quot;,
+      sheetId: SPREADSHEET_ID,
+      serverTime: new Date().toISOString()
+    }, params.callback);
+    
+  } catch (error) {
+    return sendJsonResponse({
+      status: &quot;error&quot;,
+      message: error.toString()
+    });
+  }
+}
+
+/**
+ * Helper untuk output JSON / JSONP
+ */
+function sendJsonResponse(obj, callback) {
+  let outputText = JSON.stringify(obj);
+  let mimeType = ContentService.MimeType.JSON;
+  
+  if (callback) {
+    outputText = callback + &quot;(&quot; + outputText + &quot;);&quot;;
+    mimeType = ContentService.MimeType.JAVASCRIPT;
+  }
+  
+  return ContentService.createTextOutput(outputText).setMimeType(mimeType);
+}
+</textarea>
+          </details>
+
+          <div style="margin-top: 24px; text-align: right;">
+            <button onclick="closeScriptGuideModal()" class="btn btn-outline" style="padding: 8px 20px; font-weight: 600; cursor: pointer;">
+              Tutup Petunjuk
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Modal Panduan & Salin Kode Google Apps Script -->
+    <div id="script-guide-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); z-index: 99999; overflow-y: auto; padding: 24px 16px; box-sizing: border-box;">
+      <div style="max-width: 760px; margin: 20px auto; background: white; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); border: 1px solid #cbd5e1; overflow: hidden;">
+        
+        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.25rem;">🛠️ Petunjuk Update Kode Google Apps Script</h3>
+            <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #cbd5e1;">Ikuti 4 langkah mudah berikut agar password dapat disimpan di Google Sheets.</p>
+          </div>
+          <button onclick="closeScriptGuideModal()" style="background: transparent; border: none; color: white; font-size: 1.8rem; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+
+        <div style="padding: 24px;">
+          <div style="background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.88rem; color: #92400e;">
+            ℹ️ <strong>Mengapa ini penting?</strong> Google Apps Script Web App memerlukan pembuatan <strong>Versi Baru (New Version)</strong> setiap kali kode diperbarui. Jika belum di-update, server Web App masih memakai kode lama sehingga tidak dapat mengenali perintah simpan password.
+          </div>
+
+          <h4 style="color: #1e293b; margin-top: 0; margin-bottom: 12px;">Langkah-Langkah Pembaruan:</h4>
+          <ol style="font-size: 0.9rem; color: #334155; line-height: 1.7; padding-left: 20px; margin-bottom: 24px;">
+            <li>
+              <strong>Buka Spreadsheet Google:</strong> Klik link berikut 
+              <a href="https://docs.google.com/spreadsheets/d/1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4/edit" target="_blank" style="color: #2563eb; font-weight: 700;">English-Midterm-Test-Sabaku-Odd-2026 ↗</a>.
+            </li>
+            <li>
+              Di menu atas Google Sheets, klik menu <strong>Ekstensi (Extensions)</strong> &rarr; pilih <strong>Apps Script</strong>.
+            </li>
+            <li>
+              Di editor Apps Script, <strong>hapus seluruh kode lama</strong> pada file <code>Kode.gs</code> (atau <code>Code.gs</code>).
+            </li>
+            <li>
+              Klik tombol hijau di bawah untuk menyalin seluruh kode baru, lalu <strong>Paste (Ctrl+V)</strong> ke editor Apps Script:
+              <div style="margin: 10px 0;">
+                <button type="button" onclick="copyGasCode()" id="btn-copy-gas" style="background: #059669; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px;">
+                  📋 Salin Seluruh Kode google_apps_script.js
+                </button>
+                <span id="copy-gas-status" style="margin-left: 10px; font-size: 0.85rem; font-weight: 700; color: #059669; display: none;">✅ Berhasil Disalin!</span>
+              </div>
+            </li>
+            <li>
+              Klik ikon disket 💾 (atau tekan <strong>Ctrl + S</strong>) untuk menyimpan kode.
+            </li>
+            <li>
+              <strong style="color: #b91c1c;">(PENTING!) Deploy Versi Baru:</strong>
+              <ul style="margin-top: 6px;">
+                <li>Klik tombol biru <strong>Terapkan (Deploy)</strong> di pojok kanan atas &rarr; pilih <strong>Kelola penerapan (Manage deployments)</strong>.</li>
+                <li>Klik ikon pensil ✏️ (<strong>Edit</strong>) pada Web App aktif.</li>
+                <li>Pada dropdown <strong>Versi (Version)</strong>, pilih <strong>Versi baru (New version)</strong>.</li>
+                <li>Pastikan <em>Yang memiliki akses (Who has access)</em> disetel ke <strong>Siapa saja (Anyone)</strong>.</li>
+                <li>Klik tombol <strong>Terapkan (Deploy)</strong>.</li>
+              </ul>
+            </li>
+            <li>
+              Kembali ke halaman ini dan klik tombol <strong>"🔄 Muat Ulang dari Sheet"</strong>. Status akan berubah menjadi hijau dan Anda dapat menyimpan password dengan sukses!
+            </li>
+          </ol>
+
+          <details style="margin-top: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px;">
+            <summary style="font-weight: 700; color: #475569; cursor: pointer;">🔍 Tinjau Kode google_apps_script.js yang Akan Disalin</summary>
+            <textarea id="gas-code-textarea" readonly style="width: 100%; height: 260px; font-family: monospace; font-size: 0.78rem; margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; box-sizing: border-box; background: #ffffff;">/**
+ * =========================================================================
+ * GOOGLE APPS SCRIPT — SISTEM MANAJEMEN ASESMEN &amp; REKAP NILAI TERPADU 2026
+ * SMA NEGERI 1 BAE KUDUS (SABAKU)
+ * 
+ * SPREADSHEET ID : 1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4
+ * SPREADSHEET URL: https://docs.google.com/spreadsheets/d/1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4/edit
+ * 
+ * FITUR TERBARU:
+ * 1. Manajemen Password ASTS Dinamis pada Sheet &#x27;pass&#x27;:
+ *    - Guru dapat melihat, menyetel, dan mengubah password ASTS kapan saja lewat pass.html.
+ *    - Mendukung password umum (semua tingkat) dan password spesifik per tingkat kelas.
+ * 2. Penyimpanan Rekapitulasi Nilai pada Sheet Terpisah Otomatis:
+ *    - ASTS_Kelas_X
+ *    - ASTS_Kelas_XI_Wajib
+ *    - ASTS_Kelas_XI_TL
+ *    - ASTS_Kelas_XII_Wajib
+ *    - ASTS_Kelas_XII_TL
+ *    - ASAS_Kelas_X, ASAS_Kelas_XI_Wajib, dst.
+ *    - Master Rekapitulasi: &#x27;Rekap_Semua_Nilai&#x27;
+ * 3. Verifikasi Password Realtime untuk Siswa (masuk-asts.html).
+ * =========================================================================
+ */
+
+const SPREADSHEET_ID = &quot;1-PVYGcdgjIfEe4zc2P1kYF5PIXXoZAGNRHd3e02Why4&quot;;
+const PASS_SHEET_NAME = &quot;pass&quot;;
+const MASTER_SCORE_SHEET = &quot;Rekap_Semua_Nilai&quot;;
+
+/**
+ * Mendapatkan objek Spreadsheet aktif
+ */
+function getSpreadsheet() {
+  try {
+    return SpreadsheetApp.openById(SPREADSHEET_ID);
+  } catch (err) {
+    return SpreadsheetApp.getActiveSpreadsheet();
+  }
+}
+
+/**
+ * Menginisialisasi atau mengambil Sheet &#x27;pass&#x27;
+ */
+function getPassSheet(ss) {
+  let sheet = ss.getSheetByName(PASS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(PASS_SHEET_NAME);
+  }
+  
+  // Jika sheet belum ada isinya atau barisnya kurang dari 2 (belum ada data)
+  if (sheet.getLastRow() &lt; 2) {
+    sheet.clear();
+    const headers = [&quot;Tingkat&quot;, &quot;Password&quot;, &quot;Keterangan&quot;, &quot;Terakhir Diperbarui&quot;, &quot;Status&quot;];
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length)
+         .setBackground(&quot;#4F46E5&quot;)
+         .setFontColor(&quot;#FFFFFF&quot;)
+         .setFontWeight(&quot;bold&quot;)
+         .setHorizontalAlignment(&quot;center&quot;);
+    sheet.setFrozenRows(1);
+
+    // Nilai Default Awal
+    const defaultPass = [
+      [&quot;ALL&quot;, &quot;SABAKU2026&quot;, &quot;Password Umum (Semua Tingkat)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;X-E&quot;, &quot;SABAKU-X&quot;, &quot;Kelas X (Fase E)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XI-F&quot;, &quot;SABAKU-XI&quot;, &quot;Kelas XI (Fase F - B. Inggris Wajib)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XI-TL&quot;, &quot;SABAKU-XI-TL&quot;, &quot;Kelas XI (Fase F - B. Inggris Tingkat Lanjut)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XII-F&quot;, &quot;SABAKU-XII&quot;, &quot;Kelas XII (Fase F - B. Inggris Wajib)&quot;, new Date(), &quot;AKTIF&quot;],
+      [&quot;XII-TL&quot;, &quot;SABAKU-XII-TL&quot;, &quot;Kelas XII (Fase F - B. Inggris Tingkat Lanjut)&quot;, new Date(), &quot;AKTIF&quot;]
+    ];
+    for (let i = 0; i &lt; defaultPass.length; i++) {
+      sheet.appendRow(defaultPass[i]);
+    }
+  }
+  return sheet;
+}
+
+/**
+ * Membaca seluruh password dari sheet &#x27;pass&#x27;
+ */
+function getAllPasswords() {
+  const ss = getSpreadsheet();
+  const sheet = getPassSheet(ss);
+  const data = sheet.getDataRange().getValues();
+  const passwords = {};
+  
+  // Lewati baris 0 (header)
+  for (let i = 1; i &lt; data.length; i++) {
+    const row = data[i];
+    const tingkat = String(row[0] || &quot;&quot;).trim().toUpperCase();
+    const pass = String(row[1] || &quot;&quot;).trim();
+    const status = String(row[4] || &quot;AKTIF&quot;).trim().toUpperCase();
+    if (tingkat) {
+      passwords[tingkat] = {
+        password: pass,
+        keterangan: String(row[2] || &quot;&quot;),
+        updatedAt: row[3] ? new Date(row[3]).toLocaleString(&quot;id-ID&quot;) : &quot;-&quot;,
+        status: status
+      };
+    }
+  }
+  return passwords;
+}
+
+/**
+ * Mengubah atau memperbarui password pada sheet &#x27;pass&#x27;
+ */
+function setPassword(tingkat, newPassword, keterangan) {
+  const ss = getSpreadsheet();
+  const sheet = getPassSheet(ss);
+  const data = sheet.getDataRange().getValues();
+  const targetTingkat = String(tingkat || &quot;ALL&quot;).trim().toUpperCase();
+  const passVal = String(newPassword || &quot;&quot;).trim();
+  const now = new Date();
+  
+  let foundRow = -1;
+  for (let i = 1; i &lt; data.length; i++) {
+    if (String(data[i][0]).trim().toUpperCase() === targetTingkat) {
+      foundRow = i + 1; // 1-indexed
+      break;
+    }
+  }
+  
+  if (foundRow &gt; 0) {
+    sheet.getRange(foundRow, 2).setValue(passVal);
+    if (keterangan) sheet.getRange(foundRow, 3).setValue(keterangan);
+    sheet.getRange(foundRow, 4).setValue(now);
+    sheet.getRange(foundRow, 5).setValue(&quot;AKTIF&quot;);
+  } else {
+    sheet.appendRow([targetTingkat, passVal, keterangan || (&quot;Tingkat &quot; + targetTingkat), now, &quot;AKTIF&quot;]);
+  }
+  
+  return {
+    status: &quot;success&quot;,
+    message: &quot;Password untuk &quot; + targetTingkat + &quot; berhasil disimpan ke Google Sheets&quot;,
+    tingkat: targetTingkat,
+    password: passVal,
+    updatedAt: now.toLocaleString(&quot;id-ID&quot;)
+  };
+}
+
+/**
+ * Memverifikasi kecocokan password yang diinput siswa
+ */
+function verifyPassword(tingkat, inputPassword) {
+  const passwords = getAllPasswords();
+  const targetTingkat = String(tingkat || &quot;&quot;).trim().toUpperCase();
+  const inputPass = String(inputPassword || &quot;&quot;).trim().toUpperCase();
+  
+  if (!inputPass) {
+    return { valid: false, message: &quot;Password tidak boleh kosong!&quot; };
+  }
+  
+  // Cek kecocokan password spesifik tingkat (case-insensitive)
+  if (passwords[targetTingkat] &amp;&amp; passwords[targetTingkat].status === &quot;AKTIF&quot;) {
+    const storedPass = String(passwords[targetTingkat].password || &quot;&quot;).trim().toUpperCase();
+    if (storedPass === inputPass) {
+      return { valid: true, message: &quot;Password valid untuk &quot; + targetTingkat, tingkat: targetTingkat };
+    }
+  }
+  
+  // Cek kecocokan password umum (ALL) (case-insensitive)
+  if (passwords[&quot;ALL&quot;] &amp;&amp; passwords[&quot;ALL&quot;].status === &quot;AKTIF&quot;) {
+    const masterPass = String(passwords[&quot;ALL&quot;].password || &quot;&quot;).trim().toUpperCase();
+    if (masterPass === inputPass) {
+      return { valid: true, message: &quot;Password umum (Master) valid!&quot;, tingkat: &quot;ALL&quot; };
+    }
+  }
+  
+  return { valid: false, message: &quot;Password ASTS salah atau tidak sesuai tingkat kelas Anda!&quot; };
+}
+
+/**
+ * Menentukan nama sheet terpisah berdasarkan jenis asesmen dan tingkat kelas
+ */
+function resolveSheetName(data) {
+  if (!data) data = {};
+  if (data.sheetName) return String(data.sheetName).trim();
+  
+  var jenisAsesmenInput = String(data.jenisAsesmen || data.assessmentType || &quot;&quot;).trim().toUpperCase();
+  var tingkatInput = String(data.tingkat || &quot;&quot;).trim().toUpperCase();
+  var modeStrInput = String(data.mode || &quot;&quot;).toUpperCase();
+  
+  var tingkatLabel = &quot;Lainnya&quot;;
+  if (tingkatInput === &quot;X-E&quot; || (tingkatInput.includes(&quot;X&quot;) &amp;&amp; !tingkatInput.includes(&quot;XI&quot;) &amp;&amp; !tingkatInput.includes(&quot;XII&quot;))) {
+    tingkatLabel = &quot;Kelas_X&quot;;
+  } else if (tingkatInput === &quot;XI-F&quot; || (tingkatInput === &quot;XI&quot; &amp;&amp; !tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XI_Wajib&quot;;
+  } else if (tingkatInput === &quot;XI-TL&quot; || (tingkatInput.includes(&quot;XI&quot;) &amp;&amp; tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XI_TL&quot;;
+  } else if (tingkatInput === &quot;XII-F&quot; || (tingkatInput === &quot;XII&quot; &amp;&amp; !tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XII_Wajib&quot;;
+  } else if (tingkatInput === &quot;XII-TL&quot; || (tingkatInput.includes(&quot;XII&quot;) &amp;&amp; tingkatInput.includes(&quot;TL&quot;))) {
+    tingkatLabel = &quot;Kelas_XII_TL&quot;;
+  }
+  
+  var isAsas = jenisAsesmenInput.includes(&quot;ASAS&quot;) || modeStrInput.includes(&quot;ASAS&quot;) || String(data.testType || &quot;&quot;).toUpperCase().includes(&quot;ASAS&quot;);
+  var prefix = isAsas ? &quot;ASAS&quot; : &quot;ASTS&quot;;
+  return prefix + &quot;_&quot; + tingkatLabel;
+}
+
+/**
+ * Mengambil atau membuat sheet terpisah dengan header berformat profesional
+ */
+function getTargetScoreSheet(ss, sheetName, jenisKategori) {
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    var headers = [
+      &quot;Timestamp&quot;,
+      &quot;Tingkat&quot;,
+      &quot;Rombel&quot;,
+      &quot;No. Presensi&quot;,
+      &quot;Nama Lengkap Siswa&quot;,
+      &quot;Jenis Asesmen&quot;,
+      &quot;Mode Ujian&quot;,
+      &quot;Skor Benar&quot;,
+      &quot;Total Soal&quot;,
+      &quot;Nilai (0-100)&quot;,
+      &quot;Status KKTP (Min. 75)&quot;,
+      &quot;Durasi Pengerjaan&quot;,
+      &quot;Detail Jawaban Siswa&quot;
+    ];
+    sheet.appendRow(headers);
+    
+    // Warna Header: Biru Tua untuk ASTS, Hijau Emerald untuk ASAS
+    var headerColor = (jenisKategori &amp;&amp; jenisKategori.includes(&quot;ASAS&quot;)) ? &quot;#065F46&quot; : &quot;#1E3A8A&quot;;
+    
+    sheet.getRange(1, 1, 1, headers.length)
+         .setBackground(headerColor)
+         .setFontColor(&quot;#FFFFFF&quot;)
+         .setFontWeight(&quot;bold&quot;)
+         .setHorizontalAlignment(&quot;center&quot;);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * Menyimpan data nilai siswa ke Sheet terpisah dan Sheet Master
+ */
+function recordStudentScore(data) {
+  if (!data) data = {};
+  var ss = getSpreadsheet();
+  var modeStr = String(data.mode || &quot;&quot;).toUpperCase();
+  var jenisAsesmenStr = String(data.jenisAsesmen || data.assessmentType || (modeStr.includes(&quot;ASAS&quot;) ? &quot;ASAS&quot; : &quot;ASTS&quot;)).toUpperCase();
+  var targetSheetName = resolveSheetName(data);
+  var targetSheet = getTargetScoreSheet(ss, targetSheetName, jenisAsesmenStr);
+  
+  var timestamp = new Date();
+  var score = Number(data.score || 0);
+  var total = Number(data.total || 40);
+  var grade = Number(data.grade !== undefined ? data.grade : Math.round((score / total) * 100));
+  var kktpStatus = grade &gt;= 75 ? &quot;TUNTAS&quot; : &quot;BELUM TUNTAS&quot;;
+  
+  // Deduplication check: cegah pencatatan ganda jika request terkirim 2x berturut-turut dalam 30 detik
+  var lastRow = targetSheet.getLastRow();
+  if (lastRow &gt; 1) {
+    try {
+      var lastData = targetSheet.getRange(lastRow, 1, 1, 7).getValues()[0];
+      var lastTimestamp = lastData[0] ? new Date(lastData[0]) : null;
+      var lastRombel = String(lastData[2]);
+      var lastPresensi = String(lastData[3]);
+      var lastNama = String(lastData[4]);
+      var lastMode = String(lastData[6]);
+      
+      var isSameStudent = (lastRombel === String(data.rombel || &quot;-&quot;) &amp;&amp;
+                           lastPresensi === String(data.presensi || &quot;-&quot;) &amp;&amp;
+                           lastNama.toLowerCase() === String(data.nama || &quot;-&quot;).toLowerCase() &amp;&amp;
+                           lastMode === String(data.mode || &quot;Asesmen Resmi&quot;));
+      
+      if (isSameStudent &amp;&amp; lastTimestamp &amp;&amp; (timestamp.getTime() - lastTimestamp.getTime() &lt; 30000)) {
+        return {
+          status: &quot;success&quot;,
+          message: &quot;Data nilai sudah tercatat sebelumnya (duplikasi dicegah).&quot;,
+          sheetName: targetSheetName
+        };
+      }
+    } catch (dupErr) {
+      Logger.log(&quot;Deduplication check error: &quot; + dupErr);
+    }
+  }
+
+  var row = [
+    timestamp,
+    data.tingkat || &quot;-&quot;,
+    data.rombel || &quot;-&quot;,
+    data.presensi || &quot;-&quot;,
+    data.nama || &quot;-&quot;,
+    jenisAsesmenStr,
+    data.mode || &quot;Asesmen Resmi&quot;,
+    score,
+    total,
+    grade,
+    kktpStatus,
+    data.duration || &quot;-&quot;,
+    data.answers ? (typeof data.answers === &quot;object&quot; ? JSON.stringify(data.answers) : data.answers) : &quot;-&quot;
+  ];
+  
+  // Simpan ke sheet terpisah per jenjang
+  targetSheet.appendRow(row);
+  
+  // Simpan pula salinan ke Sheet Master &#x27;Rekap_Semua_Nilai&#x27;
+  try {
+    const masterSheet = getTargetScoreSheet(ss, MASTER_SCORE_SHEET, &quot;MASTER&quot;);
+    masterSheet.appendRow(row);
+  } catch (mErr) {
+    Logger.log(&quot;Master sheet log error: &quot; + mErr);
+  }
+  
+  return {
+    status: &quot;success&quot;,
+    message: &quot;Data nilai berhasil disimpan ke sheet &quot; + targetSheetName,
+    sheetName: targetSheetName,
+    rowNumber: targetSheet.getLastRow()
+  };
+}
+
+/**
+ * Handle HTTP POST Request
+ */
+function doPost(e) {
+  try {
+    let data = {};
+    if (e.postData &amp;&amp; e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (parseErr) {
+        data = e.parameter;
+      }
+    } else {
+      data = e.parameter || {};
+    }
+    
+    const action = String(data.action || &quot;&quot;).toLowerCase();
+    
+    // 1. Aksi Ubah Password (dari pass.html)
+    if (action === &quot;set_password&quot; || action === &quot;save_password&quot;) {
+      const res = setPassword(data.tingkat, data.password, data.keterangan);
+      return sendJsonResponse(res);
+    }
+    
+    // 2. Aksi Baca Seluruh Password (dari pass.html)
+    if (action === &quot;get_passwords&quot;) {
+      const passwords = getAllPasswords();
+      return sendJsonResponse({ status: &quot;success&quot;, passwords: passwords });
+    }
+    
+    // 3. Aksi Verifikasi Password (dari masuk-asts.html)
+    if (action === &quot;check_password&quot; || action === &quot;verify_password&quot;) {
+      const res = verifyPassword(data.tingkat, data.password);
+      return sendJsonResponse(res);
+    }
+    
+    // 4. Aksi Standar: Simpan Rekap Nilai Siswa
+    const saveRes = recordStudentScore(data);
+    return sendJsonResponse(saveRes);
+    
+  } catch (error) {
+    return sendJsonResponse({
+      status: &quot;error&quot;,
+      message: error.toString()
+    });
+  }
+}
+
+/**
+ * Handle HTTP GET Request (Mendukung JSONP / Fetch bebas CORS)
+ */
+function doGet(e) {
+  try {
+    const params = e &amp;&amp; e.parameter ? e.parameter : {};
+    const action = String(params.action || &quot;&quot;).toLowerCase();
+    
+    // 1. Verifikasi Password via GET (Sangat cepat dan bebas CORS untuk siswa)
+    if (action === &quot;check_password&quot; || action === &quot;verify_password&quot;) {
+      const res = verifyPassword(params.tingkat, params.password);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 2. Ambil Daftar Password via GET (untuk pass.html)
+    if (action === &quot;get_passwords&quot;) {
+      const passwords = getAllPasswords();
+      return sendJsonResponse({ status: &quot;success&quot;, passwords: passwords }, params.callback);
+    }
+    
+    // 3. Set Password via GET (opsi fleksibel)
+    if (action === &quot;set_password&quot; || action === &quot;save_password&quot;) {
+      const res = setPassword(params.tingkat, params.password, params.keterangan);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 4. Submit Nilai via GET (Beacon / Image ping fallback)
+    if (action === &quot;submit&quot; || action === &quot;save_score&quot;) {
+      const res = recordStudentScore(params);
+      return sendJsonResponse(res, params.callback);
+    }
+    
+    // 5. Default Info
+    return sendJsonResponse({
+      status: &quot;active&quot;,
+      school: &quot;SMA Negeri 1 Bae Kudus (Sabaku)&quot;,
+      system: &quot;Portal Asesmen Bahasa Inggris Kurikulum Merdeka 2026/2027&quot;,
+      sheetId: SPREADSHEET_ID,
+      serverTime: new Date().toISOString()
+    }, params.callback);
+    
+  } catch (error) {
+    return sendJsonResponse({
+      status: &quot;error&quot;,
+      message: error.toString()
+    });
+  }
+}
+
+/**
+ * Helper untuk output JSON / JSONP
+ */
+function sendJsonResponse(obj, callback) {
+  let outputText = JSON.stringify(obj);
+  let mimeType = ContentService.MimeType.JSON;
+  
+  if (callback) {
+    outputText = callback + &quot;(&quot; + outputText + &quot;);&quot;;
+    mimeType = ContentService.MimeType.JAVASCRIPT;
+  }
+  
+  return ContentService.createTextOutput(outputText).setMimeType(mimeType);
+}
+</textarea>
+          </details>
+
+          <div style="margin-top: 24px; text-align: right;">
+            <button onclick="closeScriptGuideModal()" class="btn btn-outline" style="padding: 8px 20px; font-weight: 600; cursor: pointer;">
+              Tutup Petunjuk
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const GS_URL = "https://script.google.com/macros/s/AKfycbywtSFFn0qXg7w7yt8UHIjWPX89fTOXnE4dPDQ0YQs5-I89LrIJhgot-RwdQZ_ysknuOg/exec";
+    const DEFAULT_PIN = "guru2026";
+
+    const defaultPasswords = {
+      'ALL': 'SABAKU2026',
+      'X-E': 'SABAKU-X',
+      'XI-F': 'SABAKU-XI',
+      'XI-TL': 'SABAKU-XI-TL',
+      'XII-F': 'SABAKU-XII',
+      'XII-TL': 'SABAKU-XII-TL'
+    };
+
+    function openScriptGuideModal() {
+      document.getElementById('script-guide-modal').style.display = 'block';
+    }
+
+    function closeScriptGuideModal() {
+      document.getElementById('script-guide-modal').style.display = 'none';
+    }
+
+    function copyGasCode() {
+      const code = document.getElementById('gas-code-textarea').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showCopySuccess();
+        }).catch(() => {
+          fallbackCopyText();
+        });
+      } else {
+        fallbackCopyText();
+      }
+    }
+
+    function fallbackCopyText() {
+      const ta = document.getElementById('gas-code-textarea');
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showCopySuccess();
+      } catch (e) {
+        alert('Gagal menyalin otomatis. Silakan pilih dan salin teks di dalam kotak kode secara manual (Ctrl+A lalu Ctrl+C).');
+      }
+    }
+
+    function showCopySuccess() {
+      const statusSpan = document.getElementById('copy-gas-status');
+      statusSpan.style.display = 'inline';
+      setTimeout(() => {
+        statusSpan.style.display = 'none';
+      }, 4000);
+    }
+
+    function unlockPanel(e) {
+      e.preventDefault();
+      const pin = document.getElementById('input-admin-pin').value.trim();
+      if (pin === DEFAULT_PIN) {
+        document.getElementById('pin-screen').style.display = 'none';
+        document.getElementById('admin-content').style.display = 'block';
+        loadLocalCachedPasswords();
+        loadPasswordsFromSheet();
+      } else {
+        alert('PIN Guru salah! Silakan gunakan PIN default: guru2026');
+      }
+    }
+
+    function showAlert(msg, isSuccess = true, persistent = false) {
+      const box = document.getElementById('alert-box');
+      box.style.display = 'block';
+      box.style.background = isSuccess ? '#dcfce7' : '#fee2e2';
+      box.style.color = isSuccess ? '#166534' : '#991b1b';
+      box.style.border = '1px solid ' + (isSuccess ? '#bbf7d0' : '#fecaca');
+      box.innerHTML = msg;
+      if (!persistent) {
+        setTimeout(() => { box.style.display = 'none'; }, 10000);
+      }
+    }
+
+    function updateStatusBadge(statusText, bgColor, textColor) {
+      const badge = document.getElementById('gas-status-badge');
+      if (badge) {
+        badge.innerText = statusText;
+        badge.style.background = bgColor;
+        badge.style.color = textColor;
+      }
+    }
+
+    function generateRandomPass(inputId) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "SBK-";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      document.getElementById(inputId).value = code;
+    }
+
+    function loadLocalCachedPasswords() {
+      try {
+        const custom = JSON.parse(localStorage.getItem('sabaku_custom_passwords') || '{}');
+        const map = {
+          'ALL': { id: 'pass-all', meta: 'meta-all' },
+          'X-E': { id: 'pass-xe', meta: 'meta-xe' },
+          'XI-F': { id: 'pass-xif', meta: 'meta-xif' },
+          'XI-TL': { id: 'pass-xitl', meta: 'meta-xitl' },
+          'XII-F': { id: 'pass-xiif', meta: 'meta-xiif' },
+          'XII-TL': { id: 'pass-xiitl', meta: 'meta-xiitl' },
+          'REMEDIAL_ASAS': { id: 'pass-remedial', meta: 'meta-remedial' }
+        };
+
+        for (const k in map) {
+          const pass = custom[k] || defaultPasswords[k];
+          const el = document.getElementById(map[k].id);
+          if (el && !el.value) {
+            el.value = pass;
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function loadPasswordsFromSheet() {
+      const btn = document.getElementById('btn-refresh');
+      btn.innerText = "⏳ Memuat...";
+      btn.disabled = true;
+      updateStatusBadge("⏳ Memeriksa Server...", "#fef3c7", "#92400e");
+
+      try {
+        const resp = await fetch(GS_URL + "?action=get_passwords&t=" + Date.now());
+        const data = await resp.json();
+
+        // KASUS 1: Google Apps Script sudah versi baru & sukses mengembalikan password
+        if (data.status === "success" && data.passwords) {
+          const p = data.passwords;
+          const customCache = {};
+
+          if (p['ALL']) {
+            document.getElementById('pass-all').value = p['ALL'].password || '';
+            document.getElementById('meta-all').innerText = "Terakhir diperbarui: " + (p['ALL'].updatedAt || '-');
+            customCache['ALL'] = p['ALL'].password;
+          }
+          if (p['X-E']) {
+            document.getElementById('pass-xe').value = p['X-E'].password || '';
+            document.getElementById('meta-xe').innerText = "Update: " + (p['X-E'].updatedAt || '-');
+            customCache['X-E'] = p['X-E'].password;
+          }
+          if (p['XI-F']) {
+            document.getElementById('pass-xif').value = p['XI-F'].password || '';
+            document.getElementById('meta-xif').innerText = "Update: " + (p['XI-F'].updatedAt || '-');
+            customCache['XI-F'] = p['XI-F'].password;
+          }
+          if (p['XI-TL']) {
+            document.getElementById('pass-xitl').value = p['XI-TL'].password || '';
+            document.getElementById('meta-xitl').innerText = "Update: " + (p['XI-TL'].updatedAt || '-');
+            customCache['XI-TL'] = p['XI-TL'].password;
+          }
+          if (p['XII-F']) {
+            document.getElementById('pass-xiif').value = p['XII-F'].password || '';
+            document.getElementById('meta-xiif').innerText = "Update: " + (p['XII-F'].updatedAt || '-');
+            customCache['XII-F'] = p['XII-F'].password;
+          }
+          if (p['XII-TL']) {
+            document.getElementById('pass-xiitl').value = p['XII-TL'].password || '';
+            document.getElementById('meta-xiitl').innerText = "Update: " + (p['XII-TL'].updatedAt || '-');
+            customCache['XII-TL'] = p['XII-TL'].password;
+          }
+          if (p['REMEDIAL_ASAS']) {
+            document.getElementById('pass-remedial').value = p['REMEDIAL_ASAS'].password || '';
+            document.getElementById('meta-remedial').innerText = "Terakhir diperbarui: " + (p['REMEDIAL_ASAS'].updatedAt || '-');
+            customCache['REMEDIAL_ASAS'] = p['REMEDIAL_ASAS'].password;
+          } else {
+            document.getElementById('pass-remedial').value = customCache['REMEDIAL_ASAS'] || 'REMEDIAL2026';
+            document.getElementById('meta-remedial').innerText = "Belum disetel di sheet (menggunakan default: REMEDIAL2026)";
+          }
+
+          // Sinkronkan status Mode Bypass Password (default: OFF / wajib password)
+          const bypassRow = p['BYPASS_MODE'];
+          const isBypassOn = !!(bypassRow && bypassRow.status === 'AKTIF' && String(bypassRow.password || '').trim().toUpperCase() === 'ON');
+          applyBypassModeUI(isBypassOn ? 'ON' : 'OFF', bypassRow ? bypassRow.updatedAt : null);
+
+          // Sinkronkan status Mode Bypass Token Remedial ASAS
+          const remBypassRow = p['REM_BYPASS_MODE'];
+          const isRemBypassOn = !!(remBypassRow && remBypassRow.status === 'AKTIF' && String(remBypassRow.password || '').trim().toUpperCase() === 'ON');
+          applyRemBypassModeUI(isRemBypassOn ? 'ON' : 'OFF', remBypassRow ? remBypassRow.updatedAt : null);
+
+          localStorage.setItem('sabaku_custom_passwords', JSON.stringify(customCache));
+          updateStatusBadge("🟢 Tersinkron (Versi Baru)", "#dcfce7", "#166534");
+          showAlert('✅ <strong>Koneksi Berhasil!</strong> Data password berhasil disinkronkan langsung dari sheet "pass" Google Sheets.', true);
+          return;
+        }
+
+        // KASUS 2: Server merespons format lama (Apps Script belum di-deploy versi baru)
+        if (data.status === "active") {
+          updateStatusBadge("⚠️ Perlu Deploy Versi Baru", "#fef3c7", "#92400e");
+          loadLocalCachedPasswords();
+          showAlert('⚠️ <strong>Perhatian Guru / Pengawas:</strong> Web App Google Apps Script masih menjalankan versi lama dan belum mengenali tab sheet "pass".<br>' +
+            'Silakan klik tombol kuning <strong>"🛠️ Petunjuk Deploy Apps Script &amp; Salin Kode"</strong> di atas, lalu lakukan <em>Deploy Versi Baru</em> di Google Sheets agar password dapat tersimpan di server spreadsheet.', false, true);
+          return;
+        }
+
+        // KASUS 3: Format lain atau data kosong
+        updateStatusBadge("ℹ️ Format Belum Sesuai", "#fef3c7", "#92400e");
+        loadLocalCachedPasswords();
+        showAlert('⚠️ Sheet "pass" belum terisi data. Anda dapat langsung menyimpan password baru di bawah.', false);
+
+      } catch (err) {
+        console.warn('Load password error:', err);
+        updateStatusBadge("🔴 Offline / Server Belum Siap", "#fee2e2", "#991b1b");
+        loadLocalCachedPasswords();
+        showAlert('⚠️ <strong>Koneksi ke Google Apps Script Terkendala:</strong> Menampilkan data password lokal di peramban ini. Klik tombol kuning di atas untuk petunjuk pengaturan Apps Script.', false);
+      } finally {
+        btn.innerText = "🔄 Muat Ulang dari Sheet";
+        btn.disabled = false;
+      }
+    }
+
+    async function saveSinglePassword(tingkat, inputId) {
+      const pass = document.getElementById(inputId).value.trim();
+      if (!pass) {
+        alert('Password untuk tingkat ' + tingkat + ' tidak boleh kosong!');
+        return;
+      }
+
+      // Selalu simpan cadangan lokal di peramban
+      try {
+        const custom = JSON.parse(localStorage.getItem('sabaku_custom_passwords') || '{}');
+        custom[tingkat] = pass;
+        localStorage.setItem('sabaku_custom_passwords', JSON.stringify(custom));
+      } catch (e) {}
+
+      showAlert('⏳ Menyimpan password ' + tingkat + ' ke Google Sheets...', true);
+
+      try {
+        // Kirim via GET parameter untuk kemudahan bypass CORS
+        const url = GS_URL + "?action=set_password&tingkat=" + encodeURIComponent(tingkat) + "&password=" + encodeURIComponent(pass) + "&keterangan=" + encodeURIComponent("Password " + tingkat) + "&t=" + Date.now();
+        const resp = await fetch(url);
+        const res = await resp.json();
+
+        // KASUS 1: Berhasil tersimpan di Google Sheets
+        if (res.status === "success") {
+          showAlert('🎉 <strong>Berhasil!</strong> Password untuk <strong>' + tingkat + '</strong> telah disimpan ke Google Sheet (sheet "pass"): <code>' + pass + '</code>', true);
+          updateStatusBadge("🟢 Tersinkron (Versi Baru)", "#dcfce7", "#166534");
+          
+          const nowStr = new Date().toLocaleTimeString('id-ID');
+          const metaMap = { 'ALL': 'meta-all', 'X-E': 'meta-xe', 'XI-F': 'meta-xif', 'XI-TL': 'meta-xitl', 'XII-F': 'meta-xiif', 'XII-TL': 'meta-xiitl', 'REMEDIAL_ASAS': 'meta-remedial' };
+          if (metaMap[tingkat]) {
+            document.getElementById(metaMap[tingkat]).innerText = "Terakhir diperbarui: Hari ini, " + nowStr;
+          }
+          return;
+        }
+
+        // KASUS 2: Server masih memakai versi lama
+        if (res.status === "active") {
+          updateStatusBadge("⚠️ Perlu Deploy Versi Baru", "#fef3c7", "#92400e");
+          showAlert('⚠️ <strong>Password tersimpan di browser ini:</strong> <code>' + pass + '</code>.<br>' +
+            'Namun, <strong>Google Sheets belum menerimanya</strong> karena Web App Apps Script masih menjalankan versi lama.<br>' +
+            'Silakan klik tombol <strong>"🛠️ Petunjuk Deploy Apps Script &amp; Salin Kode"</strong> di atas, lalu deploy <em>New Version</em> agar password tersimpan permanen di spreadsheet dan murid dapat login!', false, true);
+          return;
+        }
+
+        showAlert('❌ Gagal menyimpan ke server: ' + (res.message || 'Terjadi kesalahan server'), false);
+
+      } catch (err) {
+        console.error('Save password error:', err);
+        showAlert('⚠️ <strong>Tersimpan di Browser Guru Ini:</strong> <code>' + pass + '</code>.<br>' +
+          'Gagal tersambung ke server Google Sheets (' + err.message + '). Silakan cek koneksi internet dan pastikan Apps Script sudah di-deploy dengan benar.', false);
+      }
+    }
+
+    function applyBypassModeUI(mode, updatedAt) {
+      const isOn = String(mode || 'OFF').toUpperCase() === 'ON';
+      localStorage.setItem('sabaku_bypass_mode', isOn ? 'ON' : 'OFF');
+
+      const badge = document.getElementById('bypass-mode-badge');
+      const btnReq = document.getElementById('btn-mode-required');
+      const btnByp = document.getElementById('btn-mode-bypass');
+      const meta = document.getElementById('meta-bypass');
+
+      if (isOn) {
+        if (badge) {
+          badge.innerText = "⚡ MODE BYPASS OTOMATIS AKTIF";
+          badge.style.background = "#fef3c7";
+          badge.style.color = "#b45309";
+        }
+        if (btnReq) {
+          btnReq.style.background = "white";
+          btnReq.style.color = "#059669";
+        }
+        if (btnByp) {
+          btnByp.style.background = "#d97706";
+          btnByp.style.color = "white";
+        }
+        if (meta) {
+          meta.innerText = "Status saat ini: Peserta langsung masuk tanpa password (Bypass)." + (updatedAt ? " | Diperbarui: " + updatedAt : "");
+        }
+      } else {
+        if (badge) {
+          badge.innerText = "🔒 WAJIB PASSWORD (DEFAULT)";
+          badge.style.background = "#dcfce7";
+          badge.style.color = "#166534";
+        }
+        if (btnReq) {
+          btnReq.style.background = "#059669";
+          btnReq.style.color = "white";
+        }
+        if (btnByp) {
+          btnByp.style.background = "white";
+          btnByp.style.color = "#b45309";
+        }
+        if (meta) {
+          meta.innerText = "Status saat ini: Wajib memasukkan password (Default)." + (updatedAt ? " | Diperbarui: " + updatedAt : "");
+        }
+      }
+    }
+
+    async function setBypassMode(mode) {
+      const targetMode = (String(mode).toUpperCase() === 'ON') ? 'ON' : 'OFF';
+      applyBypassModeUI(targetMode, 'Menyimpan...');
+      showAlert('⏳ Menyimpan pengaturan mode masuk (' + (targetMode === 'ON' ? 'Bypass Otomatis' : 'Wajib Password') + ') ke Google Sheets...', true);
+
+      try {
+        const ket = targetMode === 'ON' ? 'Mode Bypass Password AKTIF (Otomatis)' : 'Mode Wajib Password (Default)';
+        const url = GS_URL + "?action=set_password&tingkat=BYPASS_MODE&password=" + encodeURIComponent(targetMode) + "&keterangan=" + encodeURIComponent(ket) + "&t=" + Date.now();
+        const resp = await fetch(url);
+        const res = await resp.json();
+
+        if (res.status === "success") {
+          const nowStr = new Date().toLocaleTimeString('id-ID');
+          applyBypassModeUI(targetMode, 'Hari ini, ' + nowStr);
+          updateStatusBadge("🟢 Tersinkron (Versi Baru)", "#dcfce7", "#166534");
+          showAlert('🎉 <strong>Berhasil!</strong> Mode masuk ujian real diatur ke: <strong>' + (targetMode === 'ON' ? 'Otomatis / Bypass Password' : 'Wajib Masukkan Password (Default)') + '</strong>.', true);
+          return;
+        }
+
+        if (res.status === "active") {
+          updateStatusBadge("⚠️ Perlu Deploy Versi Baru", "#fef3c7", "#92400e");
+          showAlert('⚠️ Tersimpan di browser ini, namun Google Apps Script perlu di-deploy versi baru agar pengaturan berlaku untuk seluruh perangkat siswa.', false, true);
+          return;
+        }
+
+        showAlert('❌ Gagal menyimpan mode masuk: ' + (res.message || 'Terjadi kesalahan server'), false);
+      } catch (err) {
+        console.error('Save bypass mode error:', err);
+        showAlert('⚠️ Tersimpan lokal di browser ini. Gagal terhubung ke Google Sheets (' + err.message + ').', false);
+      }
+    }
+
+    function applyRemBypassModeUI(mode, updatedAt) {
+      const isOn = String(mode || 'OFF').toUpperCase() === 'ON';
+      localStorage.setItem('sabaku_rem_bypass_mode', isOn ? 'ON' : 'OFF');
+
+      const badge = document.getElementById('rem-bypass-mode-badge');
+      const btnReq = document.getElementById('btn-rem-mode-required');
+      const btnByp = document.getElementById('btn-rem-mode-bypass');
+      const meta = document.getElementById('meta-rem-bypass');
+
+      if (isOn) {
+        if (badge) {
+          badge.innerText = "⚡ BYPASS TOKEN REMEDIAL AKTIF";
+          badge.style.background = "#fef3c7";
+          badge.style.color = "#b45309";
+        }
+        if (btnReq) { btnReq.style.background = "white"; btnReq.style.color = "#059669"; }
+        if (btnByp) { btnByp.style.background = "#d97706"; btnByp.style.color = "white"; }
+        if (meta) {
+          meta.innerText = "Status saat ini: Peserta Remedial ASAS langsung masuk tanpa token (Bypass)." + (updatedAt ? " | Diperbarui: " + updatedAt : "");
+        }
+      } else {
+        if (badge) {
+          badge.innerText = "🔒 WAJIB TOKEN (DEFAULT)";
+          badge.style.background = "#dcfce7";
+          badge.style.color = "#166534";
+        }
+        if (btnReq) { btnReq.style.background = "#059669"; btnReq.style.color = "white"; }
+        if (btnByp) { btnByp.style.background = "white"; btnByp.style.color = "#b45309"; }
+        if (meta) {
+          meta.innerText = "Status saat ini: Wajib memasukkan token Remedial ASAS (Default)." + (updatedAt ? " | Diperbarui: " + updatedAt : "");
+        }
+      }
+    }
+
+    async function setRemBypassMode(mode) {
+      const targetMode = (String(mode).toUpperCase() === 'ON') ? 'ON' : 'OFF';
+      applyRemBypassModeUI(targetMode, 'Menyimpan...');
+      showAlert('⏳ Menyimpan pengaturan bypass Remedial ASAS (' + (targetMode === 'ON' ? 'Bypass Otomatis' : 'Wajib Token') + ') ke Google Sheets...', true);
+
+      try {
+        const ket = targetMode === 'ON' ? 'Mode Bypass Token Remedial ASAS AKTIF' : 'Mode Wajib Token Remedial ASAS (Default)';
+        const url = GS_URL + "?action=set_password&tingkat=REM_BYPASS_MODE&password=" + encodeURIComponent(targetMode) + "&keterangan=" + encodeURIComponent(ket) + "&t=" + Date.now();
+        const resp = await fetch(url);
+        const res = await resp.json();
+
+        if (res.status === "success") {
+          const nowStr = new Date().toLocaleTimeString('id-ID');
+          applyRemBypassModeUI(targetMode, 'Hari ini, ' + nowStr);
+          updateStatusBadge("🟢 Tersinkron (Versi Baru)", "#dcfce7", "#166534");
+          showAlert('🎉 <strong>Berhasil!</strong> Mode masuk Remedial ASAS diatur ke: <strong>' + (targetMode === 'ON' ? 'Otomatis / Bypass Token' : 'Wajib Masukkan Token (Default)') + '</strong>.', true);
+          return;
+        }
+        showAlert('⚠️ Tersimpan di browser ini, namun server belum merespons sukses.', false);
+      } catch (err) {
+        showAlert('⚠️ Tersimpan lokal di browser ini. Gagal terhubung ke Google Sheets (' + err.message + ').', false);
+      }
+    }
+  </script>
+</body>
+</html>
