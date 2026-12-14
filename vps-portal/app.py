@@ -602,7 +602,7 @@ def close_oauth_proc():
 
 def render_nav(active=""):
     items = [
-        ("home", "/", "Beranda"),
+        ("home", "https://belajartanpatakut.web.id/", "Beranda"),
         ("studio", "/studio", "Studio Kuis"),
         ("files", "/files", "Operasi File"),
         ("perangkat", "/perangkat", "Media Ajar"),
