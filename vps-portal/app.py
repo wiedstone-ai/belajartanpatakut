@@ -1615,18 +1615,18 @@ PERANGKAT_HTML = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generator Perangkat Ajar — Pelatihan AI</title>
 <style>
-  :root { --bg:#f4f7fb; --card:#ffffff; --primary:#6d28d9; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; }
+  :root { --bg:#f4f7fb; --card:#ffffff; --primary:#1e40af; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --ok:#0f9d58; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { background:linear-gradient(135deg,#5b21b6,#7c3aed); color:#fff; padding:16px; }
+  header { background:linear-gradient(135deg,#1a73e8,#0d47a1); color:#fff; padding:16px; }
   header h1 { margin:0; font-size:1.2rem; }
   header p { margin:4px 0 0; font-size:0.85rem; opacity:0.9; }
   .top-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; font-size:0.85rem; }
   .top-links a { color:#fff; text-decoration:underline; }
   .wrap { max-width:960px; margin:16px auto; padding:0 12px 48px; }
   .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-  .tab-btn { background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; border-radius:999px; padding:9px 14px; font-size:0.88rem; font-weight:600; cursor:pointer; }
-  .tab-btn.active { background:#6d28d9; color:#fff; border-color:#6d28d9; }
+  .tab-btn { background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; border-radius:999px; padding:9px 14px; font-size:0.88rem; font-weight:600; cursor:pointer; }
+  .tab-btn.active { background:#1e40af; color:#fff; border-color:#1e40af; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } }
@@ -1635,12 +1635,12 @@ PERANGKAT_HTML = """<!DOCTYPE html>
   textarea { min-height:76px; resize:vertical; }
   .kur-row { display:flex; gap:8px; margin-top:4px; }
   .kur-btn { flex:1; padding:9px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; font-weight:600; cursor:pointer; }
-  .kur-btn.active { background:#ede9fe; border-color:#6d28d9; color:#5b21b6; }
+  .kur-btn.active { background:#eff6ff; border-color:#1e40af; color:#1e40af; }
   .dims { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
   .dim-chip { border:1px solid #cbd5e1; border-radius:8px; padding:6px 10px; font-size:0.82rem; background:#fff; cursor:pointer; }
-  .dim-chip.active { background:#6d28d9; color:#fff; border-color:#6d28d9; }
+  .dim-chip.active { background:#1e40af; color:#fff; border-color:#1e40af; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-  .btn { background:#6d28d9; color:#fff; border:none; border-radius:8px; padding:11px 16px; font-size:0.95rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn { background:#1e40af; color:#fff; border:none; border-radius:8px; padding:11px 16px; font-size:0.95rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
   .btn:disabled { opacity:0.6; cursor:not-allowed; }
   .btn-ok { background:#0f9d58; }
   .btn-sec { background:#eef2f6; color:var(--text); }
