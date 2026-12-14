@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Karya Web — Belajar Tanpa Takut</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .port-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+    .port-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .port-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      display: block;
+    }
+    .port-body {
+      padding: 1.1rem 1.2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .port-body h3 { font-size: 1.04rem; margin: 0.35rem 0; }
+    .port-body p { font-size: 0.88rem; color: #475569; margin: 0 0 0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">Belajar Tanpa Takut</a>
+      <nav class="nav">
+        <a href="index.html">Beranda</a>
+        <a href="arsip-pelatihan.html">Arsip Pelatihan</a>
+        <a href="https://studio.belajartanpatakut.web.id/perangkat" target="_blank" rel="noopener">Generator RPM &amp; LKPD</a>
+        <a href="https://studio.belajartanpatakut.web.id/studio" target="_blank" rel="noopener">Kuis Studio</a>
+        <a href="perangkat-ajar.html">Perangkat Ajar</a>
+        <a href="assessment/index.html">Assessment</a>
+        <a href="cv.html">Curriculum Vitae</a>
+        <a href="portfolio.html" class="active">Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge" style="background:rgba(255,255,255,0.2);color:#ffffff;">27 Aplikasi &amp; Portal Pembelajaran • wiedstone-ai &amp; widiopranoto</span>
+      <h1>Portfolio Karya Web Pendidikan</h1>
+      <p>
+        Kumpulan aplikasi web pembelajaran interaktif, LMS, sistem asesmen, serta media latihan literasi &amp; numerasi berbasis HTML/JS yang dipublikasikan melalui GitHub Pages.
+      </p>
+    </section>
+
+    <h2 class="section-title">1. Bahasa Inggris, Sastra &amp; Asesmen (9 Karya)</h2>
+    <div class="port-grid">
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/belajartanpatakut.jpg" alt="Belajar Tanpa Takut" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Belajar Tanpa Takut</h3><p>Studio Pembelajaran AI dan portofolio terpadu perangkat ajar serta kuis interaktif.</p></div><a href="https://wiedstone-ai.github.io/belajartanpatakut/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/english-assessment-sabaku.jpg" alt="English Assessment SABAKU" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>English Assessment SABAKU</h3><p>Sistem asesmen sumatif Bahasa Inggris berbasis web (listening, reading, TKA/AKM).</p></div><a href="https://wiedstone-ai.github.io/english-assessment-sabaku/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/classroom-lang.jpg" alt="Classroom English LMS" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Classroom English LMS</h3><p>LMS Classroom English untuk mahasiswa calon guru SD (Prodi S1 PGSD Universitas Terbuka).</p></div><a href="https://wiedstone-ai.github.io/classroom-lang/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/grammar-plus-a2.jpg" alt="Grammar Plus A2" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Grammar Plus A2</h3><p>Portal pembelajaran dan latihan tata bahasa Inggris interaktif tingkat CEFR A2.</p></div><a href="https://wiedstone-ai.github.io/grammar-plus-a2/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/grammar-plus-b1.jpg" alt="Grammar Plus B1" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Grammar Plus B1</h3><p>Portal belajar 40 unit Grammar B1 lengkap dengan audio dan latihan interaktif siswa SMA.</p></div><a href="https://wiedstone-ai.github.io/grammar-plus-b1/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/english-lit.jpg" alt="English Literature" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>English Literature</h3><p>Portal apresiasi sastra Inggris (puisi, cerpen, dan analisis karya literasi).</p></div><a href="https://wiedstone-ai.github.io/english-lit/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/toefl-assessment-test.jpg" alt="TOEFL ITP Assessment System" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>TOEFL ITP Assessment System</h3><p>Simulasi tes TOEFL ITP institusional Level 1 (selaras CEFR B1) lengkap dengan audio.</p></div><a href="https://wiedstone-ai.github.io/toefl-assessment-test/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/toeic.jpg" alt="TOEIC Practice" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>TOEIC Practice</h3><p>Portal latihan soal dan persiapan sertifikasi TOEIC untuk peserta didik.</p></div><a href="https://widiopranoto.github.io/toeic/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/eicse.jpg" alt="EICSE" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>EICSE</h3><p>Media latihan dan persiapan ujian Bahasa Inggris untuk siswa SMK.</p></div><a href="https://widiopranoto.github.io/eicse/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+    </div>
+
+    <h2 class="section-title">2. Matematika Perguruan Tinggi / S1 (6 Karya)</h2>
+    <div class="port-grid">
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/math-bachelor.jpg" alt="Math Bachelor" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Math Bachelor</h3><p>Portal belajar S1 Matematika terpadu (Kalkulus, ODE, Probabilitas, Statistika, Keuangan).</p></div><a href="https://wiedstone-ai.github.io/math-bachelor/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/calculus.jpg" alt="CalcLab ID" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>CalcLab ID (Kalkulus)</h3><p>Tutorial Kalkulus interaktif untuk geometri, ekonomi, dan teknik.</p></div><a href="https://wiedstone-ai.github.io/calculus/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/ode.jpg" alt="ODELab ID" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>ODELab ID (Persamaan Diferensial)</h3><p>Tutorial Persamaan Diferensial Biasa (ODE) interaktif beserta visualisasi langkah.</p></div><a href="https://wiedstone-ai.github.io/ode/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/probability.jpg" alt="ProbLab ID" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>ProbLab ID (Probabilitas)</h3><p>Tutorial pengantar teori probabilitas dan simulasi peluang interaktif.</p></div><a href="https://wiedstone-ai.github.io/probability/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/math-stat.jpg" alt="MathStat ID" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>MathStat ID (Statistika Matematika)</h3><p>Tutorial Statistika Matematika interaktif dengan latihan berbasis web.</p></div><a href="https://wiedstone-ai.github.io/math-stat/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/financial-math.jpg" alt="Financial Math" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>Financial Math</h3><p>Platform belajar Matematika Keuangan interaktif dari tingkat dasar hingga mahir.</p></div><a href="https://wiedstone-ai.github.io/financial-math/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+    </div>
+
+    <h2 class="section-title">3. Olimpiade, Ujian Sekolah &amp; Try Out (5 Karya)</h2>
+    <div class="port-grid">
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/omn-sd.jpg" alt="OMN SD" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>OMN SD</h3><p>Web latihan interaktif babak penyisihan Olimpiade Matematika Nasional tingkat SD.</p></div><a href="https://wiedstone-ai.github.io/omn-sd/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/osn-sd.jpg" alt="OSN SD" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>OSN SD</h3><p>Portal latihan interaktif dan Try Out bank soal OSN SD Kemendikdasmen.</p></div><a href="https://wiedstone-ai.github.io/osn-sd/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/osn-smp-ipa.jpg" alt="OSN SMP IPA" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>OSN SMP IPA</h3><p>Portal latihan soal Olimpiade Sains Nasional (OSN) bidang IPA tingkat SMP.</p></div><a href="https://wiedstone-ai.github.io/osn-smp-ipa/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/uas-sd-smp-sma.jpg" alt="UAS SD SMP SMA" loading="lazy">
+        <div class="port-body"><div><span class="badge">wiedstone-ai</span><h3>UAS SD–SMP–SMA</h3><p>Bank latihan soal Ujian Akhir Semester terpadu untuk jenjang SD, SMP, dan SMA.</p></div><a href="https://wiedstone-ai.github.io/uas-sd-smp-sma/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/Try-Out-TKA-SMKN2Pati.jpg" alt="Try Out TKA SMKN 2 Pati" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Try Out TKA SMKN 2 Pati</h3><p>Simulasi Try Out Tes Kemampuan Akademik (TKA) untuk siswa SMK Negeri 2 Pati.</p></div><a href="https://widiopranoto.github.io/Try-Out-TKA-SMKN2Pati/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+    </div>
+
+    <h2 class="section-title">4. Aritmetika &amp; Literasi Dasar Anak (5 Karya)</h2>
+    <div class="port-grid">
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/AbakusKu.jpg" alt="AbakusKu" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>AbakusKu</h3><p>Aplikasi latihan abakus (sempoa) dan mental aritmetika interaktif untuk anak.</p></div><a href="https://widiopranoto.github.io/AbakusKu/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/jarimatika.jpg" alt="Jarimatika" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Jarimatika</h3><p>Media belajar berhitung cepat menggunakan metode jari tangan (Jarimatika).</p></div><a href="https://widiopranoto.github.io/jarimatika/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/PerkalianMetodeJepang.jpg" alt="Perkalian Metode Jepang" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Perkalian Metode Jepang</h3><p>Latihan visual perkalian menggunakan metode garis ala Jepang.</p></div><a href="https://widiopranoto.github.io/PerkalianMetodeJepang/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/VedicMath.jpg" alt="Vedic Math" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Vedic Math</h3><p>Latihan berhitung cepat dan trik aritmetika menggunakan metode Vedic.</p></div><a href="https://widiopranoto.github.io/VedicMath/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/BelajarMembaca.jpg" alt="Belajar Membaca" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Belajar Membaca</h3><p>Aplikasi interaktif pengenalan huruf dan latihan membaca untuk anak TK.</p></div><a href="https://widiopranoto.github.io/BelajarMembaca/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+    </div>
+
+    <h2 class="section-title">5. Bahasa Asing &amp; Game Edukasi AI (2 Karya)</h2>
+    <div class="port-grid">
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/ArabicMudah.jpg" alt="ArabicMudah" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>ArabicMudah</h3><p>Media pembelajaran kosakata dan dasar-dasar Bahasa Arab secara interaktif.</p></div><a href="https://widiopranoto.github.io/ArabicMudah/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+      <article class="port-card">
+        <img class="port-thumb" src="portfolio-img/CaturLawanAI.jpg" alt="Catur Lawan AI" loading="lazy">
+        <div class="port-body"><div><span class="badge badge-green">widiopranoto</span><h3>Catur Lawan AI</h3><p>Game catur berbasis web untuk melatih strategi berpikir logis melawan AI.</p></div><a href="https://widiopranoto.github.io/CaturLawanAI/" target="_blank" rel="noopener noreferrer" class="btn btn-emerald">Buka Halaman ➔</a></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 Widio Pranoto • Belajar Tanpa Takut
+  </footer>
+</body>
+</html>
